@@ -483,9 +483,9 @@ const BOLT = new Path2D("M2-14-9 3h7l-3 12L9-4H2z");
 function drawTop(ms) {
   const g = top_; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); drawDrops(g); drawTrend(g); drawLi(g, ms);
   const A = model && active(); if (model && on.bolt && !fake && (mode !== "radar" || t > now + 10 * MIN)) A.points.forEach((p, i) => { const s = storm(A, i, t); if (!s) return; const x = sx(p.x), y = sy(p.y); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) return;
-    const flash = calm ? 0.4 : s === 2 ? Math.max(0, Math.sin(ms / 170 + i * 2.4) * Math.sin(ms / 610 + i * 1.7)) ** 3 : 0, r = clamp(A.box.w / GX * view.s * 0.6, 26, 120);
-    const glow = g.createRadialGradient(x, y, 0, x, y, r); glow.addColorStop(0, `rgba(190,150,255,${(s === 2 ? 0.32 : 0.16) + flash * 0.6})`); glow.addColorStop(1, "rgba(190,150,255,0)"); g.fillStyle = glow; g.fillRect(x - r, y - r, 2 * r, 2 * r);
-    g.save(); g.translate(x, y); g.lineWidth = 3; g.strokeStyle = "#2a1650"; g.stroke(BOLT); g.fillStyle = s === 2 ? "#ffe45c" : "#d9c8ff"; g.fill(BOLT); g.restore(); });
+    const flash = calm ? 0.4 : s === 2 ? Math.max(0, Math.sin(ms / 170 + i * 2.4) * Math.sin(ms / 610 + i * 1.7)) ** 3 : 0, r = clamp(A.box.w / GX * view.s * 0.3, 12, 44);
+    const glow = g.createRadialGradient(x, y, 0, x, y, r); glow.addColorStop(0, `rgba(190,150,255,${(s === 2 ? 0.2 : 0.1) + flash * 0.5})`); glow.addColorStop(1, "rgba(190,150,255,0)"); g.fillStyle = glow; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    g.save(); g.translate(x, y); g.scale(0.55, 0.55); g.lineWidth = 4; g.strokeStyle = "#2a1650"; g.stroke(BOLT); g.fillStyle = s === 2 ? "#ffe45c" : "#d9c8ff"; g.fill(BOLT); g.restore(); });
   const zoom = view.s / lowNL(), wideV = zoom < 0.8, rank = zoom > 2.6 ? 3 : zoom > 1.6 || W > 700 ? 2 : 1, boxes = [[W - 64, H - 216, W, H], [0, 0, 150, 116]], px = sx(pick.x), py = sy(pick.y), quiet = lightness > 0.6 && !on.temp;   // op de detailkaart staan de namen al
   g.textBaseline = "middle"; g.lineJoin = "round";
   const label = c => { const x = sx(c.x), y = sy(c.y); if (x < 0 || y < 70 || x > W || y > H) return; const here = c.name === pick.name; if (quiet && !here) return;
@@ -506,8 +506,8 @@ const liUrl = at => EUMW + "&layers=mtg_fd:li_afa&format=image/png&transparent=t
 function liLoad(at) {
   if (LI.frames.has(at)) return; const q = { at, im: null, cl: null }; LI.frames.set(at, q); if (LI.frames.size > 40) LI.frames.delete(LI.frames.keys().next().value);
   const get = cors => { const im = new Image(); if (cors) im.crossOrigin = "anonymous"; im.onload = () => { q.im = im; if (cors) try { const c = document.createElement("canvas"); c.width = 800; c.height = 800; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, 800, 800); const d = g.getImageData(0, 0, 800, 800).data, cells = new Map();
-        for (let y = 0; y < 800; y++) for (let x = 0; x < 800; x++) if (d[(y * 800 + x) * 4 + 3] > 60) { const wx = ROOM.x + (x + 0.5) / 800 * ROOM.w, wy = ROOM.y + (y + 0.5) / 800 * ROOM.h, id = Math.floor(wx / 60) + "," + Math.floor(wy / 60), c = cells.get(id) ?? { id, x: 0, y: 0, n: 0 }; c.x += wx; c.y += wy; c.n++; cells.set(id, c); }
-        q.cl = [...cells.values()].map(c => ({ id: c.id, x: c.x / c.n, y: c.y / c.n, n: c.n })); LI.read = true; } catch { LI.read = false; } else if (LI.read === undefined) LI.read = false; liSum(); dirty = true; };
+        for (let y = 0; y < 800; y++) for (let x = 0; x < 800; x++) if (d[(y * 800 + x) * 4 + 3] > 60) { const wx = ROOM.x + (x + 0.5) / 800 * ROOM.w, wy = ROOM.y + (y + 0.5) / 800 * ROOM.h, id = Math.floor(wx / 30) + "," + Math.floor(wy / 30), c = cells.get(id) ?? { x: 0, y: 0, n: 0 }; c.x += wx; c.y += wy; c.n++; cells.set(id, c); }
+        q.cl = [...cells.values()].map(c => ({ id: Math.floor(c.x / c.n / 60) + "," + Math.floor(c.y / c.n / 60), x: c.x / c.n, y: c.y / c.n, n: c.n })); LI.read = true; } catch { LI.read = false; } else if (LI.read === undefined) LI.read = false; liSum(); dirty = true; };
     im.onerror = () => { if (cors && LI.read !== true) get(false); }; im.src = liUrl(at) + (cors ? "" : "&_=1"); };
   get(LI.read !== false);
 }
@@ -516,13 +516,15 @@ function liSum() {
   const a = Date.now(), ids = new Set(); let best = null; for (const q of LI.frames.values()) if (q.cl && a - q.at < 26 * MIN) for (const c of q.cl) { ids.add(c.id); const km = Math.hypot(c.x - pick.x, c.y - pick.y) * KM; if (!best || km < best.km) best = { km, dir: ["N", "NO", "O", "ZO", "Z", "ZW", "W", "NW"][Math.round((Math.atan2(c.x - pick.x, pick.y - c.y) * 180 / Math.PI + 360) % 360 / 45) % 8] }; }
   const n = ids.size; LI.near = best; LI.n = n; const el = $("listat"); if (el) el.textContent = LI.read === false ? "Bliksem: te zien als beeld, zonder afstand." : LI.read ? (n ? "Bliksem: flitsen gemeten op " + n + (n === 1 ? " plek" : " plekken") + " in de laatste 20 minuten." : "Bliksem: geen flitsen gemeten in de laatste 20 minuten.") : ""; renderChips();
 }
-function drawLi(g, ms) {
+function drawLi(g, ms) {   // kleine flitsjes precies op de gemeten plek: vers is helder en flikkert even, ouder is kleiner en vager
   if (!on.bolt || mode !== "radar" || demo) return; if (t < Date.now() - 4 * MIN) for (let k = 0; k < 3; k++) liLoad(five(t) - k * 5 * MIN);
-  for (const q of LI.frames.values()) { const age = (t - q.at) / MIN; if (!q.im || age < -1 || age > 21) continue; const fade = 1 - Math.max(0, age - 5) / 16;
-    g.globalAlpha = 0.75 * fade; g.drawImage(q.im, sx(ROOM.x), sy(ROOM.y), ROOM.w * view.s, ROOM.h * view.s);
-    if (q.cl) q.cl.forEach((c, i) => { const x = sx(c.x), y = sy(c.y); if (x < -60 || y < -60 || x > W + 60 || y > H + 60) return; const flick = calm ? 0.5 : Math.max(0, Math.sin(ms / 130 + i * 2.1 + q.at % 7) * Math.sin(ms / 470 + i)) ** 2, r = clamp(14 * view.s + 16, 18, 70) * (1 + 0.5 * flick), glow = g.createRadialGradient(x, y, 0, x, y, r);
-      g.globalAlpha = fade; glow.addColorStop(0, `rgba(255,250,200,${0.5 + 0.5 * flick})`); glow.addColorStop(0.35, `rgba(255,214,70,${0.22 + 0.3 * flick})`); glow.addColorStop(1, "rgba(255,214,70,0)"); g.fillStyle = glow; g.fillRect(x - r, y - r, 2 * r, 2 * r);
-      if (age < 11) { g.save(); g.translate(x, y); g.scale(0.8, 0.8); g.lineWidth = 3; g.strokeStyle = "#2a1650"; g.stroke(BOLT); g.fillStyle = "#ffe45c"; g.fill(BOLT); g.restore(); } }); }
+  const taken = new Set(), k = clamp(0.3 + 0.07 * view.s, 0.32, 0.55), frames = [...LI.frames.values()].filter(q => q.im).sort((a, b) => b.at - a.at);
+  for (const q of frames) { const age = (t - q.at) / MIN; if (age < -1 || age > 21) continue; const fresh = age < 6, fade = fresh ? 1 : 0.75 - 0.45 * (age - 6) / 15;
+    if (!q.cl) { g.globalAlpha = 0.3 * fade; g.drawImage(q.im, sx(ROOM.x), sy(ROOM.y), ROOM.w * view.s, ROOM.h * view.s); continue; }   // de plekken zijn niet uit te lezen: dan het beeld zelf, vaag
+    q.cl.forEach((c, i) => { const x = sx(c.x), y = sy(c.y); if (x < -20 || y < 56 || x > W + 20 || y > H + 20) return; const id = Math.round(x / 15) + "," + Math.round(y / 15); if (taken.has(id)) return; taken.add(id);
+      const s = fresh ? k : k * 0.78, flick = fresh && !calm ? Math.max(0, Math.sin(ms / 130 + i * 2.1 + q.at % 7) * Math.sin(ms / 470 + i)) ** 2 : 0;
+      if (flick > 0.04) { const rr = 24 * k * (1 + flick), glow = g.createRadialGradient(x, y, 0, x, y, rr); glow.addColorStop(0, `rgba(255,244,170,${0.55 * flick})`); glow.addColorStop(1, "rgba(255,220,90,0)"); g.globalAlpha = 1; g.fillStyle = glow; g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); }
+      g.globalAlpha = fade; g.save(); g.translate(x, y); g.scale(s, s); g.lineWidth = 2.2 / s; g.strokeStyle = "#1c1038"; g.stroke(BOLT); g.fillStyle = fresh ? "#ffe45c" : "#f3d98a"; g.fill(BOLT); g.restore(); }); }
   g.globalAlpha = 1;
 }
 // ---- Regenstreepjes waar het regent ----
