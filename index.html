@@ -32,7 +32,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #week .span{position:relative;display:flex;justify-content:space-between;font-weight:600;padding-bottom:9px}#week .span u{position:absolute;bottom:0;height:6px;border-radius:3px;background:linear-gradient(90deg,#4fa3d8,#f0b13e)}#week small{font-size:13px;color:var(--soft);text-align:right}
 #pick{display:flex;align-items:center;gap:6px;height:44px;margin:-8px 0;padding:0;background:none;text-align:left}#pick .ic{flex:none;width:18px;height:18px;color:var(--soft)}
 #star{flex:none;width:44px;height:44px;margin:-8px auto -8px 0;background:none;display:grid;place-items:center}#star[aria-pressed=true] .ic{fill:#f0b13e;stroke:#c98a14}#star .ic{display:block}
-#when{background:none;padding:0;color:inherit}#sum{margin:4px 0 0;font-weight:600}#aim{margin:1px 0 0;font-size:14px;color:var(--soft)}#aim:empty{display:none}#aim i{display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:6px;background:#f0338f}#sum:empty{display:none}
+#when{background:none;padding:0;color:inherit}#sum{margin:4px 0 0;font-weight:600}#aim{margin:1px 0 0;font-size:14px;color:var(--soft)}#aim:empty{display:none}#aim i{display:inline-block;box-sizing:border-box;width:13px;height:11px;margin-right:6px;border-radius:4px;border:2.5px solid #f0338f;vertical-align:-1px}#sum:empty{display:none}
 dialog{width:min(100%,460px);max-width:100%;height:min(80dvh,620px);margin:auto auto 0;padding:16px;border:0;border-radius:20px 20px 0 0;background:var(--paper);color:var(--ink)}dialog::backdrop{background:#0008}
 dialog form{display:flex;gap:8px}dialog input{flex:1;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--segon);color:var(--ink);font:16px Barlow,system-ui,sans-serif}dialog form button{height:48px;padding:0 14px;border-radius:12px;background:var(--seg);font-weight:600}
 #found button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 4px;border-top:1px solid var(--line);background:none;text-align:left;font-weight:500}#found p{margin:14px 0 6px;font-size:14px;color:var(--soft)}
@@ -95,7 +95,7 @@ html:not([data-dm]) #when,html:not([data-dm]) #when small{color:#14231f;text-sha
     <div id="track"><div id="bars"></div><div id="hours"></div><div id="nowline"></div><input id="t" type="range" step="10" aria-label="Tijd"><div id="knob"></div></div></div>
   <details id="src"><summary>Bronnen en legenda · KNMI, EUMETSAT, NASA</summary>
     <div id="legend"><i></i><span>0,1</span><span>1</span><span>10</span><span>100 mm/u</span></div>
-    <p>Gemeten radar: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0), hier vloeiend getekend. De komende 2 uur berekent deze kaart zelf uit de beweging van de buien. Roze is het deel dat de gekozen plaats kan raken; het percentage is het natte deel van de strook die eroverheen trekt. Reserve: <a href="https://www.rainviewer.com/">RainViewer</a>. Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
+    <p>Gemeten radar: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0), hier vloeiend getekend. De komende 2 uur berekent deze kaart zelf uit de beweging van de buien. Het roze kader omlijnt het deel dat de gekozen plaats kan raken; het percentage is het natte deel van de strook die eroverheen trekt. Reserve: <a href="https://www.rainviewer.com/">RainViewer</a>. Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
     <p>Satelliet en bliksem vanuit de ruimte: <a href="https://view.eumetsat.int/">EUMETSAT</a> (Meteosat-12, GeoColour met nachtkaart van NASA). <span id="listat"></span></p>
     <p><a href="https://cdn.knmi.nl/knmi/map/page/weer/actueel-weer/neerslagradar/WWWRADARLGT_loop.gif">Gemeten blikseminslagen bij het KNMI</a></p></details>
 </section>
@@ -179,6 +179,7 @@ const seen = new Map(), ahead = new Map(); let aheadRun = 0, aheadAt = 0;
 const picture = url => new Promise(done => { const im = new Image(); im.onload = () => done(im); im.onerror = () => done(null); im.src = url; });
 // ---- Eigen radarweergave. Uit het KNMI-beeld lezen we per cel van 1 km de regen terug; de grafische kaart tekent die vloeiend,
 // laat de buien tussen twee metingen meebewegen en rekent ze tot 2 uur vooruit door met de gemeten beweging.
+const PAST = 150;   // minuten gemeten radar terug in de tijd
 const RW = 745, RH = 799, HD = { on: false, frames: new Map(), flows: new Map() };
 const levelOf = mm => mm < 0.1 ? 0 : Math.round(20 + 235 * clamp(Math.log10(mm / 0.1) / 3, 0, 1)), mmOf = l => l < 14 ? 0 : 0.1 * 10 ** (3 * Math.max(0, l - 20) / 235);
 const SCALE = [[0.1, 176, 220, 250, 0.55], [0.3, 130, 196, 246, 0.8], [0.8, 70, 155, 236, 0.9], [2, 30, 105, 215, 0.95], [4, 35, 62, 175, 0.96], [7, 116, 58, 180, 0.97], [11, 245, 200, 60, 0.98], [22, 242, 125, 35, 0.98], [45, 220, 42, 45, 1], [100, 160, 10, 90, 1]];
@@ -191,7 +192,7 @@ function decode(im) {
 const hdUrl = at => `${SEEN.url}&REQUEST=GetMap&LAYERS=${SEEN.layer}&STYLES=precip-rainbow&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&BBOX=${MERC}&WIDTH=${RW}&HEIGHT=${RH}&TIME=${iso(at)}`;
 const hdTimes = () => [...HD.frames.keys()].sort((a, b) => a - b);
 async function loadHd(first) {
-  const last = five(now), from = last - 125 * MIN, want = Array.from({ length: 25 }, (_, i) => last - i * 5 * MIN).filter(at => !HD.frames.has(at)); let ok = false;
+  const last = five(now), from = last - (PAST + 5) * MIN, want = Array.from({ length: PAST / 5 + 1 }, (_, i) => last - i * 5 * MIN).filter(at => !HD.frames.has(at)); let ok = false;
   for (const [at, f] of HD.frames) if (at < from) { if (f.tex) GL?.g.deleteTexture(f.tex); HD.frames.delete(at); HD.flows.delete(at); }
   await Promise.all(want.map(async at => { const im = await new Promise(done => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => done(i); i.onerror = () => done(null); i.src = hdUrl(at); }); if (!im) return; try { HD.frames.set(at, { lev: decode(im) }); ok = true; dirty = true; } catch {} }));
   if (ok) { HD.flows.clear(); HD.on = true; } return HD.frames.size;
@@ -217,7 +218,7 @@ function smoothFlow(list) {
   return f;
 }
 function flowFor(at) { // per half uur 1 stromingsveld, gemaakt als het nodig is
-  const ts = hdTimes(), last = ts.at(-1), slot = Math.min(3, Math.floor((last - at) / (30 * MIN))), key = "s" + slot; if (HD.flows.has(key)) return HD.flows.get(key);
+  const ts = hdTimes(), last = ts.at(-1), slot = Math.min(4, Math.floor((last - at) / (30 * MIN))), key = "s" + slot; if (HD.flows.has(key)) return HD.flows.get(key);
   const list = []; for (const back of slot ? [0, 15] : [0, 5, 15]) { const near = w => ts.reduce((a, b) => Math.abs(b - w) < Math.abs(a - w) ? b : a), b = near(last - slot * 30 * MIN - back * MIN), a = near(b - 15 * MIN); if (b - a >= 8 * MIN) list.push(...measureFlow(HD.frames.get(a).lev, HD.frames.get(b).lev, (b - a) / MIN)); }
   const f = smoothFlow(list); HD.flows.set(key, f); return f;
 }
@@ -239,6 +240,23 @@ function findHit() {
   const i = rows.findIndex(q => q.p >= 0.2); if (i < 0) return; let j = i; while (j + 1 < rows.length && rows[j + 1].p >= 0.12) j++; const part = rows.slice(i, j + 1), top = part.reduce((q, w) => w.p > q.p ? w : q);
   hit = { from: now + rows[i].m * MIN, to: now + rows[j].m * MIN, open: j === rows.length - 1, at: now + top.m * MIN, p: top.p, mm: Math.max(...part.map(q => q.mm)), km: a.speed * rows[i].s, kmh: a.speed * 60, side: ["het noorden", "het noordoosten", "het oosten", "het zuidoosten", "het zuiden", "het zuidwesten", "het westen", "het noordwesten"][Math.round((Math.atan2(-a.fx, a.fy) * 180 / Math.PI + 360) % 360 / 45) % 8] };
 }
+// Het kader om het deel van de bui dat de plek kan raken: de rand van (regen in de strook), als lijn. Het radarbeeld eronder blijft zoals het is.
+let frame_ = null;
+function outline(a, s0, s1, wz) {
+  const ff = a.fx * a.fx + a.fy * a.fy, nx = -a.fy / a.speed, ny = a.fx / a.speed, rad = s => 1.5 + 0.1 * a.speed * Math.max(0, s + wz), cell = AREA.w / RW, step = clamp(4 / (cell * view.s), 0.25, 1);
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const s of [s0, s1]) for (const k of [-1, 1]) { const x = a.x - a.fx * s + nx * rad(s) * k, y = a.y - a.fy * s + ny * rad(s) * k; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  x0 = Math.max(x0 - 2, (ux(0) - AREA.x) / cell - 2, 0); y0 = Math.max(y0 - 2, (uy(0) - AREA.y) / cell - 2, 0); x1 = Math.min(x1 + 2, (ux(W) - AREA.x) / cell + 2, RW); y1 = Math.min(y1 + 2, (uy(H) - AREA.y) / cell + 2, RH);
+  const nxs = Math.floor((x1 - x0) / step) + 1, nys = Math.floor((y1 - y0) / step) + 1; if (!(nxs > 1 && nys > 1) || nxs * nys > 90000) return null;
+  const F = new Float32Array(nxs * nys); let any = false;
+  for (let j = 0; j < nys; j++) for (let i = 0; i < nxs; i++) { const x = x0 + i * step, y = y0 + j * step, dx = a.x - x, dy = a.y - y, s = (dx * a.fx + dy * a.fy) / ff, c = Math.min(rad(s) - Math.hypot(dx - a.fx * s, dy - a.fy * s), (s - s0) * a.speed, (s1 - s) * a.speed); let v = c; if (c > -step) { v = Math.min(c, (levAt(x / RW, y / RH) - 15) / 12); if (v > 0) any = true; } F[j * nxs + i] = v; }
+  if (!any) return null; const path = new Path2D(), X = x => AREA.x + x * cell, Y = y => AREA.y + y * cell;
+  for (let j = 0; j < nys - 1; j++) for (let i = 0; i < nxs - 1; i++) { const k = j * nxs + i, p = F[k], q = F[k + 1], r = F[k + nxs + 1], u = F[k + nxs], id = (p > 0 ? 8 : 0) | (q > 0 ? 4 : 0) | (r > 0 ? 2 : 0) | (u > 0 ? 1 : 0); if (!id || id === 15) continue;
+    const x = x0 + i * step, y = y0 + j * step, T = [x + step * p / (p - q), y], Rr = [x + step, y + step * q / (q - r)], B = [x + step * u / (u - r), y + step], L = [x, y + step * p / (p - u)], seg = (m, n) => { path.moveTo(X(m[0]), Y(m[1])); path.lineTo(X(n[0]), Y(n[1])); }, mid = p + q + r + u > 0;
+    switch (id) { case 1: case 14: seg(L, B); break; case 2: case 13: seg(B, Rr); break; case 3: case 12: seg(L, Rr); break; case 4: case 11: seg(T, Rr); break; case 6: case 9: seg(T, B); break; case 7: case 8: seg(L, T); break;
+      case 5: if (mid) { seg(L, T); seg(B, Rr); } else { seg(L, B); seg(T, Rr); } break; case 10: if (mid) { seg(L, B); seg(T, Rr); } else { seg(L, T); seg(B, Rr); } break; } }
+  return path;
+}
+function drawOutline(g) { if (!frame_) return; g.lineCap = g.lineJoin = "round"; for (const [w, c] of [[9, "#ff2e93" + "38"], [5, "#2a0418" + "b8"], [2.6, "#ff5aa8"]]) { g.lineWidth = w / view.s; g.strokeStyle = c; g.stroke(frame_); } }
 // Zonder 3D-kaart tekent de processor hetzelfde beeld, iets grover.
 const cpu = { c: document.createElement("canvas") };
 const PAL = (() => { const pal = new Uint8Array(1024), logs = SCALE.map(q => Math.log10(q[0] / 0.1) / 3); for (let i = 0; i < 256; i++) { const q = i / 255; let k = 1; while (k < SCALE.length - 1 && q > logs[k]) k++; const w = clamp((q - logs[k - 1]) / (logs[k] - logs[k - 1]), 0, 1); for (let c = 0; c < 4; c++) pal[i * 4 + c] = mix(SCALE[k - 1][c + 1], SCALE[k][c + 1], w) * (c === 3 ? 255 : 1); } return pal; })();
@@ -276,8 +294,8 @@ function startGl() {
 function drawHd(when) {
   const ts = hdTimes(), last = ts.at(-1); if (when < ts[0] - 6 * MIN || when > last + 135 * MIN) return false; let a, b;
   if (when >= last) a = b = last; else { b = ts.find(x => x >= when) ?? last; a = ts[Math.max(0, ts.indexOf(b) - 1)]; if (when <= ts[0]) a = b = ts[0]; }
-  const f = flowFor(Math.min(when, last)), at = Math.max(when, ts[0]), ahead = Math.max(0, at - last) / MIN, gap = (b - a) / MIN, part = gap ? (at - a) / (b - a) : 0, mark = on.hit && aimAt(), H4 = mark ? [mark.x, mark.y, mark.fx, mark.fy] : [0, 0, 1, 1], W4 = [Math.max(0, (now - when) / MIN), (now - when) / MIN + 120, (when - last) / MIN, mark ? 1 : 0];
-  cur = { A: HD.frames.get(a).lev, B: HD.frames.get(b).lev, f, back: ahead || part * gap, fore: (1 - part) * gap, part: ahead ? 0 : part };
+  const f = flowFor(Math.min(when, last)), at = Math.max(when, ts[0]), ahead = Math.max(0, at - last) / MIN, gap = (b - a) / MIN, part = gap ? (at - a) / (b - a) : 0, mark = on.hit && aimAt(), H4 = mark ? [mark.x, mark.y, mark.fx, mark.fy] : [0, 0, 1, 1], W4 = [Math.max(0, (now - when) / MIN), (now - when) / MIN + 120, (when - last) / MIN, 0];   // het laatste getal 0: het radarbeeld wordt niet meer roze ingekleurd
+  cur = { A: HD.frames.get(a).lev, B: HD.frames.get(b).lev, f, back: ahead || part * gap, fore: (1 - part) * gap, part: ahead ? 0 : part }; frame_ = mark && mode === "radar" ? outline(mark, W4[0], W4[1], W4[2]) : null;
   if (!GL) return drawCpu(HD.frames.get(a).lev, HD.frames.get(b).lev, f, ahead || part * gap, (1 - part) * gap, ahead ? 0 : part, 1 - 0.3 * clamp(ahead / 120, 0, 1), H4, W4);
   const { g } = GL;
   for (const [unit, x] of [[0, a], [1, b]]) { const q = HD.frames.get(x); g.activeTexture(g.TEXTURE0 + unit); if (q.tex) g.bindTexture(g.TEXTURE_2D, q.tex); else q.tex = GL.tex(unit, RW, RH, g.LUMINANCE, q.lev); }
@@ -289,9 +307,9 @@ function drawHd(when) {
 async function loadKnmi() {
   if (!GL) try { GL = startGl(); } catch (e) { console.warn(e); }
   if (await loadHd()) { shown = ""; return HD.frames.size; }
-  const last = five(now), from = last - 120 * MIN;
+  const last = five(now), from = last - PAST * MIN;
   for (const at of seen.keys()) if (at < from) seen.delete(at);
-  await Promise.all(Array.from({ length: 25 }, (_, i) => last - i * 5 * MIN).filter(at => !seen.has(at)).map(async at => { const im = await picture(mapUrl(SEEN, at)); if (im) { seen.set(at, im); dirty = true; shown = ""; } }));
+  await Promise.all(Array.from({ length: PAST / 5 + 1 }, (_, i) => last - i * 5 * MIN).filter(at => !seen.has(at)).map(async at => { const im = await picture(mapUrl(SEEN, at)); if (im) { seen.set(at, im); dirty = true; shown = ""; } }));
   loadAhead(); return seen.size;
 }
 async function loadAhead() { // de open toegang van het KNMI staat 1 verzoek per seconde toe
@@ -314,7 +332,7 @@ async function ask(src, a, b) { const mx = (pick.x / 64000) * ROUND, my = (0.5 -
 async function loadSeries() {
   const run = ++seriesRun, last = five(now); series = []; if (demo) return; if (HD.on) { series = hdPoint(pick.x, pick.y); findHit(); strip(); summary(); renderChips(); dirty = true; return; }
   const quarter = fetch(`https://api.open-meteo.com/v1/forecast?latitude=${toLat(pick.y).toFixed(3)}&longitude=${toLon(pick.x).toFixed(3)}&minutely_15=precipitation&past_minutely_15=10&forecast_minutely_15=12&timeformat=unixtime`).then(r => r.json()).then(d => d.minutely_15.time.map((s, i) => ({ at: s * 1000 - 7.5 * MIN, mm: (d.minutely_15.precipitation[i] ?? 0) * 4 }))).catch(() => []);
-  const [q, a, b] = await Promise.all([quarter, seen.size ? ask(SEEN, last - 120 * MIN, Math.max(...seen.keys())).catch(() => []) : [], ahead.size || seen.size ? ask(NEXT, last, last + 105 * MIN).catch(() => []) : []]);
+  const [q, a, b] = await Promise.all([quarter, seen.size ? ask(SEEN, last - PAST * MIN, Math.max(...seen.keys())).catch(() => []) : [], ahead.size || seen.size ? ask(NEXT, last, last + 105 * MIN).catch(() => []) : []]);
   if (run !== seriesRun) return; const end = a.length ? Math.max(...a.map(p => p.at)) : 0, far = b.length ? Math.max(...b.map(p => p.at)) : 0;
   series = [...a, ...b.filter(p => p.at > end), ...q.filter(p => (!a.length || p.at > end) && p.at > (b.length ? far : 0))].sort((x, y) => x.at - y.at); strip(); summary(); dirty = true;
 }
@@ -361,7 +379,7 @@ function satLoad(at) { let q = sat.get(at); if (q) return q; q = { ok: false }; 
 function satAt(when) { const ten = 10 * MIN, at = Math.floor(Math.min(when, Date.now() - 20 * MIN) / ten) * ten, q = satLoad(at); if (q.ok) return q.im; let best = null, gap = 45 * MIN; for (const [k, v] of sat) if (v.ok && Math.abs(k - at) < gap) { gap = Math.abs(k - at); best = v.im; } return best; }   // nooit een beeld zonder tijd: dat is bij EUMETSAT een oud beeld
 const satOn = () => on.cloud && mode === "radar" && !demo;
 function drawSat(g) { satShown = false; if (satOn()) { const im = satAt(t); if (im) { g.drawImage(im, FULL.x, FULL.y, FULL.w, FULL.h); satShown = true; } } darkMap = night || satShown; document.documentElement.toggleAttribute("data-dm", darkMap); }
-function satWarm() { const ten = 10 * MIN, last = Math.floor((Date.now() - 20 * MIN) / ten) * ten; for (let k = 0; k < 13; k++) setTimeout(() => satOn() && satLoad(last - k * ten), 400 + k * 350); }
+function satWarm() { const ten = 10 * MIN, last = Math.floor((Date.now() - 20 * MIN) / ten) * ten; for (let k = 0; k <= PAST / 10; k++) setTimeout(() => satOn() && satLoad(last - k * ten), 400 + k * 350); }
 
 const base = $("base").getContext("2d"), windG = $("wind").getContext("2d"), top_ = $("top").getContext("2d"), NL = new Path2D(GEO.nl), NEAR = GEO.near.map(s => new Path2D(s)), LAKE = new Path2D(GEO.lake), RIVER = new Path2D(GEO.river), PROV = new Path2D(GEO.prov);
 const sx = x => (x - view.cx) * view.s + W / 2, sy = y => (y - view.cy) * view.s + H / 2, ux = px => (px - W / 2) / view.s + view.cx, uy = py => (py - H / 2) / view.s + view.cy;
@@ -390,7 +408,7 @@ function drawBase() {
     const m = active(), lay = name => g.drawImage(paint(name, t, m), m.box.x, m.box.y, m.box.w, m.box.h);
     if (on.temp && !fake) { g.globalAlpha = 1 - 0.35 * lightness; lay("temp"); g.globalAlpha = 1; } if (on.cloud && !fake && mode !== "radar") lay("cloud");
     if (on.rain) { const k = knmi(t), f = k ? null : measured(); g.globalAlpha = 0.93;
-      if (k?.hd) { g.globalAlpha = 1; drawHd(t); } else if (k) { g.imageSmoothingEnabled = view.s < 1.6; g.drawImage(k.im, AREA.x, AREA.y, AREA.w, AREA.h); g.imageSmoothingEnabled = true; } else if (f) f.img.forEach(({ im, i, j }) => g.drawImage(im, i * 1000, j * 1000, 1000, 1000)); else if (!fake) lay("rain"); g.globalAlpha = 1; }
+      if (k?.hd) { g.globalAlpha = 1; frame_ = null; if (drawHd(t)) drawOutline(g); } else if (k) { g.imageSmoothingEnabled = view.s < 1.6; g.drawImage(k.im, AREA.x, AREA.y, AREA.w, AREA.h); g.imageSmoothingEnabled = true; } else if (f) f.img.forEach(({ im, i, j }) => g.drawImage(im, i * 1000, j * 1000, 1000, 1000)); else if (!fake) lay("rain"); g.globalAlpha = 1; }
   }
   g.lineJoin = "round"; g.lineWidth = 1 / view.s; g.strokeStyle = satShown ? "#ffffff66" : skin.edge + "90"; NEAR.forEach(p => g.stroke(p)); g.globalAlpha = 1 - lightness; g.lineWidth = (satShown ? 1.2 : 1.6) / view.s; g.strokeStyle = satShown ? "#ffffffb0" : skin.edge; g.stroke(NL); g.lineWidth = 1 / view.s; g.stroke(LAKE); g.globalAlpha = 1;
 }
@@ -412,7 +430,7 @@ function drawTop(ms) {
   const A2 = on.hit && on.rain && mode === "radar" && HD.on && !demo && aimAt(), lead = A2 ? (now - A2.last) / MIN : 0, gone = (t - now) / MIN;
   if (A2 && gone < 118) { const cell = AREA.w / RW, nx = -A2.fy / A2.speed, ny = A2.fx / A2.speed, s0 = Math.max(0, -gone), s1 = 120 - gone, side = (s, k) => { const R = spread(A2, s + gone + lead) * k; return [sx(pick.x + (nx * R - A2.fx * s) * cell), sy(pick.y + (ny * R - A2.fy * s) * cell)]; };
     g.save(); g.setLineDash([5, 6]); g.lineWidth = 1.6; g.strokeStyle = darkMap ? "#ff8cc4c8" : "#c4126ea0"; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(...side(s0, k)); g.lineTo(...side(s1, k)); g.stroke(); } g.restore();
-    if (hit && hit.at > t) { const [x, y] = side((hit.at - t) / MIN, 0), text = clock(five(hit.at + 2.5 * MIN)) + "  " + Math.round(hit.p * 20) * 5 + "%"; g.font = "700 14px Barlow, sans-serif"; const w = g.measureText(text).width + 18, bx = clamp(x - w / 2, 6, W - w - 6), by = clamp(y - 38, 74, H - 34); if (x > -30 && y > 40 && x < W + 30 && y < H + 30) { g.fillStyle = "#c4126e"; g.beginPath(); g.roundRect ? g.roundRect(bx, by, w, 26, 13) : g.rect(bx, by, w, 26); g.fill(); g.fillStyle = "#fff"; g.fillText(text, bx + 9, by + 14); } } }
+    if (hit && hit.at > t) { const [x, y] = side((hit.at - t) / MIN, 0), text = clock(five(hit.at + 2.5 * MIN)) + "  " + Math.round(hit.p * 20) * 5 + "%"; g.font = "700 14px Barlow, sans-serif"; const w = g.measureText(text).width + 18, bx = clamp(x - w / 2, 6, W - w - 6), by = clamp(y - 34 - spread(A2, (hit.at - t) / MIN + gone + lead) * cell * view.s, 74, H - 34); if (x > -30 && y > 40 && x < W + 30 && y < H + 30) { g.fillStyle = "#c4126e"; g.beginPath(); g.roundRect ? g.roundRect(bx, by, w, 26, 13) : g.rect(bx, by, w, 26); g.fill(); g.fillStyle = "#fff"; g.fillText(text, bx + 9, by + 14); } } }
   g.beginPath(); g.arc(px, py, 7, 0, 7); g.fillStyle = "#d5382a"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#fff"; g.stroke();
 }
 const LI = { frames: new Map(), read: undefined, near: null, n: 0 }, KM = ROUND / 64000 * Math.cos(52.2 * Math.PI / 180) / 1000;   // km per kaarteenheid
@@ -491,7 +509,7 @@ function panel() {
   $("facts").innerHTML = [["Temp.", Math.round(value("temp", pick.x, pick.y, t)) + "°C"], [mm < 0.1 ? "Regen" : "mm/uur", mm < 0.1 ? "droog" : mm.toFixed(1).replace(".", ",")], ["Wind", ["N", "NO", "O", "ZO", "Z", "ZW", "W", "NW"][Math.round(dir / 45) % 8] + " " + bft(speed)], ["Bewolkt", Math.round(value("cloud", pick.x, pick.y, t)) + "%"], ["Onweer", s === 2 ? "ja" : s ? "kans" : "nee", s]].map(([k, val, hot], i) => fake && (demo || i !== 1) ? [k, "–"] : [k, val, hot]).map(([k, val, hot]) => `<div><dt>${k}</dt><dd${hot ? ' class="hot"' : ""}>${val}</dd></div>`).join("");
 }
 function strip() {
-  if (!model) return; const n = mode === "radar" ? 48 : 52, step = (end - start) / n; $("bars").innerHTML = Array.from({ length: n }, (_, i) => { const at = start + (i + 0.5) * step, mm = mode === "radar" ? rainAt(at) : fake ? 0 : value("rain", pick.x, pick.y, at); return `<i class="${stormAt(pick.x, pick.y, at) === 2 ? "bolt" : mm < 0.1 ? "dry" : ""}" style="height:${mm < 0.1 ? 3 : 10 + 90 * Math.min(1, Math.sqrt(mm / 6))}%"></i>`; }).join("");
+  if (!model) return; const n = mode === "radar" ? (PAST + 120) / 5 : 52, step = (end - start) / n; $("bars").innerHTML = Array.from({ length: n }, (_, i) => { const at = start + (i + 0.5) * step, mm = mode === "radar" ? rainAt(at) : fake ? 0 : value("rain", pick.x, pick.y, at); return `<i class="${stormAt(pick.x, pick.y, at) === 2 ? "bolt" : mm < 0.1 ? "dry" : ""}" style="height:${mm < 0.1 ? 3 : 10 + 90 * Math.min(1, Math.sqrt(mm / 6))}%"></i>`; }).join("");
   const nowX = (now - start) / (end - start) * 100; $("nowline").style.left = nowX + "%"; let out = `<span style="left:${nowX}%">nu</span>`; if (mode === "radar") { for (let h = Math.ceil(start / HOUR) * HOUR; h <= end; h += HOUR) { const x = (h - start) / (end - start) * 100; if (Math.abs(x - nowX) > 11 && x > 5 && x < 95) out += `<span style="left:${x}%">${clock(h)}</span>`; } } else for (let h = Math.ceil(now / HOUR) * HOUR; h <= end; h += HOUR) { const hh = +fmt(h, { hour: "numeric", hourCycle: "h23" }).replace(/\D/g, ""), x = (h - start) / (end - start) * 100; if (hh % 6 === 0 && x > nowX + 9 && x < 96) out += `<span style="left:${x}%">${hh}u</span>`; } $("hours").innerHTML = out; shown = "";
 }
 function summary() {
@@ -499,7 +517,7 @@ function summary() {
   const heavy = mm => mm >= 7 ? "zware buien" : mm >= 2.5 ? "stevige regen" : mm >= 0.7 ? "regen" : "lichte regen", i = next.findIndex(wet), peak = list => heavy(Math.max(...list.map(p => p.mm)));
   if (HD.on && i !== 0 && i !== 1) {
     if (!hit) return void (el.textContent = "De komende 2 uur waarschijnlijk droog"); const c = five(hit.at + 2.5 * MIN), pct = Math.round(hit.p * 20) * 5, soon = hit.from - now < 6 * MIN, off = clamp(Math.round((hit.at - now) / MIN * 0.15 / 5) * 5, 5, 20), what = heavy(hit.mm), big = v => v[0].toUpperCase() + v.slice(1);
-    const mins = Math.round((c - now) / MIN / 5) * 5, over = mins >= 60 ? ", over " + Math.floor(mins / 60) + " u" + (mins % 60 ? " " + mins % 60 : "") : mins >= 10 ? ", over " + mins + " min" : ""; el.textContent = (pct >= 60 ? big(what) : pct + "% kans op " + what) + (soon ? " elk moment" : " rond " + clock(c) + over); info.append(document.createElement("i"), `Roze deel raakt ${pick.name === "Mijn locatie" ? "jou" : pick.name.replace(/^Bij /, "")} mogelijk. ` + (hit.km > 3 ? `Nu ${Math.round(hit.km)} km weg, uit ${hit.side}, ${Math.round(hit.kmh / 5) * 5} km/u.` : `Uit ${hit.side}, ${Math.round(hit.kmh / 5) * 5} km/u.`) + ` Marge ${off} min.`); return; }
+    const mins = Math.round((c - now) / MIN / 5) * 5, over = mins >= 60 ? ", over " + Math.floor(mins / 60) + " u" + (mins % 60 ? " " + mins % 60 : "") : mins >= 10 ? ", over " + mins + " min" : ""; el.textContent = (pct >= 60 ? big(what) : pct + "% kans op " + what) + (soon ? " elk moment" : " rond " + clock(c) + over); info.append(document.createElement("i"), `Het deel in het roze kader raakt ${pick.name === "Mijn locatie" ? "jou" : pick.name.replace(/^Bij /, "")} mogelijk. ` + (hit.km > 3 ? `Nu ${Math.round(hit.km)} km weg, uit ${hit.side}, ${Math.round(hit.kmh / 5) * 5} km/u.` : `Uit ${hit.side}, ${Math.round(hit.kmh / 5) * 5} km/u.`) + ` Marge ${off} min.`); return; }
   if (i < 0) return void (el.textContent = "De komende " + (next.at(-1).at - a > 95 * MIN ? "2 uur" : "anderhalf uur") + " blijft het droog");
   if (i > 1) return void (el.textContent = "Droog tot " + clock(next[i].at) + ", daarna " + peak(next.slice(i, i + 6)));
   const j = next.findIndex((p, k) => k > i && !wet(p) && !(next[k + 1] && wet(next[k + 1]))); const now_ = peak(next.slice(i, i + 3)); el.textContent = now_[0].toUpperCase() + now_.slice(1) + (j > 0 ? ", droog rond " + clock(next[j].at) : ", voorlopig niet droog");
@@ -528,8 +546,8 @@ const setPlay = v => { playing = v; $("play").innerHTML = v ? ICON.stop : ICON.p
 $("play").onclick = () => { if (!playing && t >= end - 5 * MIN) t = start; setPlay(!playing); };
 $("t").oninput = e => { setPlay(false); t = start + e.target.value * MIN; dirty = true; };
 
-function span() { now = Date.now(); start = five(now) - 120 * MIN; end = start + (mode === "radar" ? 4 : 26) * HOUR; $("t").min = 0; $("t").max = (end - start) / MIN; t = clamp(t, start, end); document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === (!$("loop").hidden ? "knmi" : !$("week").hidden ? "week" : mode))); strip(); dirty = true; }
-$("mode").onclick = e => { const m = e.target.dataset.m, L = $("loop"); if (!m) return; document.body.classList.toggle("wk", m === "week" || m === "knmi"); L.hidden = m !== "knmi"; $("week").hidden = m !== "week"; $("zoom").hidden = $("layers").hidden = m === "week"; if (m === "week") { setPlay(false); loadWeek(); $("tonow").hidden = true; document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); return; } if (m === "knmi") { setPlay(false); L.firstElementChild.src = "https://cdn.knmi.nl/knmi/map/page/weer/actueel-weer/neerslagradar/WWWRADARLGT_loop.gif?" + five(Date.now()); document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); return; } mode = m; t = m === "radar" ? Date.now() - 120 * MIN : Date.now(); span(); };
+function span() { now = Date.now(); start = five(now) - (mode === "radar" ? PAST : 120) * MIN; end = mode === "radar" ? start + (PAST + 120) * MIN : start + 26 * HOUR; $("t").min = 0; $("t").max = (end - start) / MIN; t = clamp(t, start, end); document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === (!$("loop").hidden ? "knmi" : !$("week").hidden ? "week" : mode))); strip(); dirty = true; }
+$("mode").onclick = e => { const m = e.target.dataset.m, L = $("loop"); if (!m) return; document.body.classList.toggle("wk", m === "week" || m === "knmi"); L.hidden = m !== "knmi"; $("week").hidden = m !== "week"; $("zoom").hidden = $("layers").hidden = m === "week"; if (m === "week") { setPlay(false); loadWeek(); $("tonow").hidden = true; document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); return; } if (m === "knmi") { setPlay(false); L.firstElementChild.src = "https://cdn.knmi.nl/knmi/map/page/weer/actueel-weer/neerslagradar/WWWRADARLGT_loop.gif?" + five(Date.now()); document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); return; } mode = m; t = m === "radar" ? Date.now() - PAST * MIN : Date.now(); span(); };
 $("again").onclick = () => { aheadAt = 0; load(true).then(() => { if (!demo && !calm) setPlay(true); }); };
 $("legend").firstElementChild.style.background = "linear-gradient(90deg," + SCALE.map(q => `rgb(${q[1]},${q[2]},${q[3]}) ${Math.round(Math.log10(q[0] / 0.1) / 3 * 100)}%`) + ")";
 
@@ -554,7 +572,7 @@ function frame(ms) {
   drawWind(dt); drawTop(ms); requestAnimationFrame(frame);
 }
 async function load(first) {
-  if (first) { t = Date.now() - 120 * MIN; } span();
+  if (first) { t = Date.now() - PAST * MIN; } span();
   const [weather, seenN] = await Promise.all([loadModel(FULL).catch(() => null), loadKnmi()]);
   if (weather) { model = weather; demo = fake = false; } else if (!model || demo || fake) { model = sampleModel(); demo = !seenN; setPlay(false); fake = true; }
   if (!seenN) await loadRainviewer().catch(() => {});
