@@ -164,9 +164,9 @@ function sampleModel() { // alleen als er geen verbinding is: een verzonnen buie
 }
 // KNMI: het hele radargebied in 1 beeld per tijdstip. Gemeten per 5 minuten; daarna de verwachting van het KNMI per 10 minuten.
 const MERC = [0, 6257115.396264, 1208534.924976, 7553162.131589], ROUND = 40075016.6856, AREA = { x: MERC[0] / ROUND * 64000, y: (0.5 - MERC[3] / ROUND) * 64000 - 20000, w: (MERC[2] - MERC[0]) / ROUND * 64000, h: (MERC[3] - MERC[1]) / ROUND * 64000 };
-const SEEN = { url: "https://geoservices.knmi.nl/adaguc-server?DATASET=RADAR&SERVICE=WMS&VERSION=1.3.0", layer: "RAD_NL25_PCP_CM" }, NEXT = { url: "https://anonymous.api.dataplatform.knmi.nl/wms/adaguc-server?DATASET=radar_forecast_2.0a&SERVICE=WMS&VERSION=1.3.0", layer: "precipitation_nowcast" };
+const SEEN = { url: "https://geoservices.knmi.nl/adaguc-server?DATASET=RADAR&SERVICE=WMS&VERSION=1.3.0", layer: "RAD_NL25_PCP_CM", style: "precipitation_mm_extranetten_v1" }, NEXT = { url: "https://anonymous.api.dataplatform.knmi.nl/wms/adaguc-server?DATASET=radar_forecast_2.0a&SERVICE=WMS&VERSION=1.3.0", layer: "precipitation_nowcast", style: "rainrate-blue-to-purple/shaded" };
 const iso = ms => new Date(ms).toISOString().replace(".000", ""), five = ms => Math.floor(ms / (5 * MIN)) * 5 * MIN;
-const mapUrl = (src, at) => `${src.url}&REQUEST=GetMap&LAYERS=${src.layer}&STYLES=radar/nearest&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&BBOX=${MERC}&WIDTH=1000&HEIGHT=1072&TIME=${iso(at)}`;
+const mapUrl = (src, at) => `${src.url}&REQUEST=GetMap&LAYERS=${src.layer}&STYLES=${src.style}&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&BBOX=${MERC}&WIDTH=1000&HEIGHT=1072&TIME=${iso(at)}`;
 const seen = new Map(), ahead = new Map(); let aheadRun = 0, aheadAt = 0;
 const picture = url => new Promise(done => { const im = new Image(); im.onload = () => done(im); im.onerror = () => done(null); im.src = url; });
 // ---- Eigen radarweergave. Uit het KNMI-beeld lezen we per cel van 1 km de regen terug; de grafische kaart tekent die vloeiend,
