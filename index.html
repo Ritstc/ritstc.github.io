@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <title>Weerkaart</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#4c91b9">
+<meta name="theme-color" content="#c3d9e4">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light;--paper:#f6f4ec;--ink:#14231f;--soft:#56655f;--line:#d9d6ca;--red:#c93325;--sea:#4c91b9;--seg:#e6e3d8;--segon:#fff;--dry:#c9c7bb;--wet:#2e7fb8;--bolt:#7a3fc0;--off:#0f262fcc}
-:root[data-night]{color-scheme:dark;--paper:#14212a;--ink:#edf3f0;--soft:#a3b5b1;--line:#2c3e48;--red:#d8452f;--sea:#102c3b;--seg:#0c161d;--segon:#2b3e49;--dry:#3b4d56;--wet:#5fb0e6;--bolt:#b48af0;--off:#0a171ecc}
+:root{color-scheme:light;--paper:#f6f4ec;--ink:#14231f;--soft:#56655f;--line:#d9d6ca;--red:#c93325;--sea:#c3d9e4;--seg:#e6e3d8;--segon:#fff;--dry:#c9c7bb;--wet:#2e7fb8;--bolt:#7a3fc0;--off:#0f262fcc}
+:root[data-night]{color-scheme:dark;--paper:#14212a;--ink:#edf3f0;--soft:#a3b5b1;--line:#2c3e48;--red:#d8452f;--sea:#0c1f2b;--seg:#0c161d;--segon:#2b3e49;--dry:#3b4d56;--wet:#5fb0e6;--bolt:#b48af0;--off:#0a171ecc}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--sea);color:var(--ink);font:16px/1.4 Barlow,"Roboto Condensed",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 body{display:flex;flex-direction:column;height:100dvh}
@@ -63,7 +63,7 @@ dialog form{display:flex;gap:8px}dialog input{flex:1;height:48px;padding:0 14px;
 #t{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:none}
 #knob{position:absolute;top:-4px;bottom:14px;width:4px;margin-left:-2px;border-radius:2px;background:var(--red);pointer-events:none}
 #t:focus-visible~#knob{outline:3px solid var(--ink)}
-#src{margin:8px 0 0;font-size:13px;color:var(--soft)}#src a{color:inherit}#src summary{cursor:pointer;padding:4px 0}#src p{margin:4px 0}#legend{display:block;max-width:100%;max-height:34vh;background:#fff;border-radius:6px}#legend[hidden]{display:none}
+#src{margin:8px 0 0;font-size:13px;color:var(--soft)}#src a{color:inherit}#src summary{cursor:pointer;padding:4px 0}#src p{margin:4px 0}#legend{display:flex;flex-wrap:wrap;justify-content:space-between;max-width:420px;margin:6px 0}#legend i{flex:1 0 100%;height:12px;border-radius:6px}
 @media(min-width:760px){#panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:0 28px;align-items:center}#src{grid-column:1/-1}#panel>div:first-child{grid-row:1/3}#mode,#time{grid-column:2}#facts{margin-bottom:0}}
 @media(max-width:560px){#layers{gap:6px;padding:0 10px}#layers button{flex:1;flex-direction:column;justify-content:center;gap:2px;height:54px;padding:0;border-radius:14px;font-size:13px}}
 @media(max-width:359px){#facts dd{font-size:15px}}
@@ -88,8 +88,8 @@ dialog form{display:flex;gap:8px}dialog input{flex:1;height:48px;padding:0 14px;
   <div id="time"><button id="play" aria-label="Afspelen"></button>
     <div id="track"><div id="bars"></div><div id="hours"></div><div id="nowline"></div><input id="t" type="range" step="10" aria-label="Tijd"><div id="knob"></div></div></div>
   <details id="src"><summary>Bronnen en legenda</summary>
-    <img id="legend" alt="Legenda van de KNMI-radar in millimeter per uur" hidden>
-    <p>Radar en neerslag tot 2 uur vooruit: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0). Reserve: <a href="https://www.rainviewer.com/">RainViewer</a>. Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
+    <div id="legend"><i></i><span>0,1</span><span>1</span><span>10</span><span>100 mm/u</span></div>
+    <p>Gemeten radar: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0), hier vloeiend getekend. De komende 2 uur berekent deze kaart zelf uit de beweging van de buien. Reserve: <a href="https://www.rainviewer.com/">RainViewer</a>. Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
     <p><a href="https://cdn.knmi.nl/knmi/map/page/weer/actueel-weer/neerslagradar/WWWRADARLGT_loop.gif">Gemeten blikseminslagen bij het KNMI</a></p></details>
 </section>
 <dialog id="places" aria-label="Plaats kiezen"><form method="dialog"><input id="q" type="search" placeholder="Zoek een plaats" aria-label="Zoek een plaats" autocomplete="off"><button value="x">Sluit</button></form><div id="found"></div></dialog>
@@ -116,7 +116,7 @@ $("layers").onclick = e => { const b = e.target.closest("button"); if (!b) retur
 
 // Dag en nacht: vanzelf naar de stand van de zon, of vast gekozen
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-const SKIN = { day: { sea: "#4c91b9", near: "#79a454", nl: "#97b775", edge: "#4f7c3a", river: "#4c91b9", prov: "#6f9a58" }, night: { sea: "#102c3b", near: "#1d3530", nl: "#2b4a40", edge: "#7ba08c", river: "#2f6c8c", prov: "#4a6d5d" } };
+const SKIN = { day: { sea: "#c3d9e4", near: "#e3e4d8", nl: "#f5f3e8", edge: "#7f8f80", river: "#a5c7d8", prov: "#cfd0bf" }, night: { sea: "#0c1f2b", near: "#17272d", nl: "#22363b", edge: "#7d9a9d", river: "#24506a", prov: "#3a5257" } };
 let look = store.get("thema", "auto"), night = false, skin = SKIN.day;
 const sunUp = (ms, lat, lon) => { const d = ms / 86400000 + 2440587.5 - 2451545, g = (357.529 + 0.98560028 * d) * Math.PI / 180, L = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * Math.PI / 180, e = 0.40909, dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), h = (280.46062 + 360.98564737 * d + lon) * Math.PI / 180 - ra, f = lat * Math.PI / 180; return Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(h) > -0.0145; };
 const MOON = '<svg class="ic" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/></svg>', SUN = '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>', AUTO = '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/></svg>';
@@ -169,7 +169,89 @@ const iso = ms => new Date(ms).toISOString().replace(".000", ""), five = ms => M
 const mapUrl = (src, at) => `${src.url}&REQUEST=GetMap&LAYERS=${src.layer}&STYLES=radar/nearest&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&BBOX=${MERC}&WIDTH=1000&HEIGHT=1072&TIME=${iso(at)}`;
 const seen = new Map(), ahead = new Map(); let aheadRun = 0, aheadAt = 0;
 const picture = url => new Promise(done => { const im = new Image(); im.onload = () => done(im); im.onerror = () => done(null); im.src = url; });
+// ---- Eigen radarweergave. Uit het KNMI-beeld lezen we per cel van 1 km de regen terug; de grafische kaart tekent die vloeiend,
+// laat de buien tussen twee metingen meebewegen en rekent ze tot 2 uur vooruit door met de gemeten beweging.
+const RW = 745, RH = 799, HD = { on: false, frames: new Map(), flows: new Map() };
+const levelOf = mm => mm < 0.1 ? 0 : Math.round(20 + 235 * clamp(Math.log10(mm / 0.1) / 3, 0, 1)), mmOf = l => l < 14 ? 0 : 0.1 * 10 ** (3 * Math.max(0, l - 20) / 235);
+const SCALE = [[0.1, 176, 220, 250, 0.55], [0.3, 130, 196, 246, 0.8], [0.8, 70, 155, 236, 0.9], [2, 30, 105, 215, 0.95], [4, 35, 62, 175, 0.96], [7, 116, 58, 180, 0.97], [11, 245, 200, 60, 0.98], [22, 242, 125, 35, 0.98], [45, 220, 42, 45, 1], [100, 160, 10, 90, 1]];
+const read = document.createElement("canvas"); read.width = RW; read.height = RH; const readG = read.getContext("2d", { willReadFrequently: true });
+function decode(im) {
+  readG.clearRect(0, 0, RW, RH); readG.drawImage(im, 0, 0, RW, RH); const d = readG.getImageData(0, 0, RW, RH).data, out = new Uint8Array(RW * RH);
+  for (let i = 0, k = 0; k < out.length; i += 4, k++) { if (d[i + 3] < 128) continue; const r = d[i], g = d[i + 1], b = d[i + 2]; const p = b > 250 && g < 252 ? g / 765 : g > 250 && b > 3 ? 1 / 3 + (255 - b) / 1530 : g > 250 ? 0.5 + r / 1530 : 2 / 3 + (255 - g) / 765; out[k] = 20 + 235 * p; }
+  return out;
+}
+const hdUrl = at => `${SEEN.url}&REQUEST=GetMap&LAYERS=${SEEN.layer}&STYLES=precip-rainbow&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&BBOX=${MERC}&WIDTH=${RW}&HEIGHT=${RH}&TIME=${iso(at)}`;
+const hdTimes = () => [...HD.frames.keys()].sort((a, b) => a - b);
+async function loadHd(first) {
+  const last = five(now), from = last - 125 * MIN, want = Array.from({ length: 25 }, (_, i) => last - i * 5 * MIN).filter(at => !HD.frames.has(at)); let ok = false;
+  for (const [at, f] of HD.frames) if (at < from) { if (f.tex) GL?.g.deleteTexture(f.tex); HD.frames.delete(at); HD.flows.delete(at); }
+  await Promise.all(want.map(async at => { const im = await new Promise(done => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => done(i); i.onerror = () => done(null); i.src = hdUrl(at); }); if (!im) return; try { HD.frames.set(at, { lev: decode(im) }); ok = true; dirty = true; } catch {} }));
+  if (ok) { HD.flows.clear(); HD.on = true; } return HD.frames.size;
+}
+// Beweging: vergelijk blokken van twee beelden met ongeveer 15 minuten ertussen. Uitkomst in cellen per minuut.
+const FX = 16, FY = 17;
+function half(lev) { const w = RW >> 1, h = RH >> 1, o = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = y * 2 * RW + x * 2; o[y * w + x] = (lev[k] + lev[k + 1] + lev[k + RW] + lev[k + RW + 1]) >> 2; } return o; }
+function measureFlow(a, b, mins) {
+  const w = RW >> 1, h = RH >> 1, A = half(a), B = half(b), R = Math.min(14, Math.ceil(mins)), S = 17, list = [];
+  for (let j = 0; j < FY; j++) for (let i = 0; i < FX; i++) {
+    const cx = Math.round(i * (w - 1) / (FX - 1)), cy = Math.round(j * (h - 1) / (FY - 1)), x0 = cx - S, x1 = cx + S, y0 = cy - S, y1 = cy + S; if (x0 < R || y0 < R || x1 >= w - R || y1 >= h - R) continue;
+    let mass = 0; for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) if (B[y * w + x] > 14) mass++; if (mass < 14) continue;
+    const cost = (dx, dy) => { let s = 0; for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { const v = B[y * w + x] - A[(y - dy) * w + x - dx]; s += v < 0 ? -v : v; } return s; };
+    let best = 1e12, bx = 0, by = 0; const all = new Float64Array((2 * R + 1) ** 2); for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const c = cost(dx, dy) * (1 + 0.004 * Math.hypot(dx, dy)); all[(dy + R) * (2 * R + 1) + dx + R] = c; if (c < best) { best = c; bx = dx; by = dy; } }
+    if (Math.abs(bx) === R || Math.abs(by) === R) continue; const at = (dx, dy) => all[(dy + R) * (2 * R + 1) + dx + R], sub = (l, m, r) => { const q = l - 2 * m + r; return q > 0 ? clamp((l - r) / (2 * q), -0.5, 0.5) : 0; }, still = at(0, 0);
+    list.push({ i, j, u: (bx + sub(at(bx - 1, by), best, at(bx + 1, by))) * 2 / mins, v: (by + sub(at(bx, by - 1), best, at(bx, by + 1))) * 2 / mins, k: Math.sqrt(mass) * clamp(1 - best / (still + 1), 0.05, 1) });
+  }
+  return list;
+}
+function smoothFlow(list) {
+  const f = new Float32Array(FX * FY * 2); if (!list.length) return f; const mid = key => { const s = [...list].sort((a, b) => a[key] - b[key]), sum = s.reduce((n, p) => n + p.k, 0); let n = 0; for (const p of s) { n += p.k; if (n >= sum / 2) return p[key]; } return 0; }, mu = mid("u"), mv = mid("v"), good = list.filter(p => Math.hypot(p.u - mu, p.v - mv) < 0.35 + 0.5 * Math.hypot(mu, mv));
+  for (let j = 0; j < FY; j++) for (let i = 0; i < FX; i++) { let n = 0.9, u = mu * n, v = mv * n; for (const p of good) { const g = p.k * Math.exp(-((p.i - i) ** 2 + (p.j - j) ** 2) / 5); n += g; u += p.u * g; v += p.v * g; } f[(j * FX + i) * 2] = u / n; f[(j * FX + i) * 2 + 1] = v / n; }
+  return f;
+}
+function flowFor(at) { // per half uur 1 stromingsveld, gemaakt als het nodig is
+  const ts = hdTimes(), last = ts.at(-1), slot = Math.min(3, Math.floor((last - at) / (30 * MIN))), key = "s" + slot; if (HD.flows.has(key)) return HD.flows.get(key);
+  const list = []; for (const back of slot ? [0, 15] : [0, 5, 15]) { const near = w => ts.reduce((a, b) => Math.abs(b - w) < Math.abs(a - w) ? b : a), b = near(last - slot * 30 * MIN - back * MIN), a = near(b - 15 * MIN); if (b - a >= 8 * MIN) list.push(...measureFlow(HD.frames.get(a).lev, HD.frames.get(b).lev, (b - a) / MIN)); }
+  const f = smoothFlow(list); HD.flows.set(key, f); return f;
+}
+const flowAt = (f, u, v) => { const x = clamp(u * (FX - 1), 0, FX - 1.001), y = clamp(v * (FY - 1), 0, FY - 1.001), i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, q = k => mix(mix(f[(j * FX + i) * 2 + k], f[(j * FX + i + 1) * 2 + k], a), mix(f[((j + 1) * FX + i) * 2 + k], f[((j + 1) * FX + i + 1) * 2 + k], a), b); return [q(0), q(1)]; };
+function hdPoint(px, py) { // de regen op 1 plek: gemeten, daarna doorgerekend
+  const u = (px - AREA.x) / AREA.w, v = (py - AREA.y) / AREA.h, ts = hdTimes(), out = [], take = (lev, x, y) => { let top = 0, n = 0; const X = Math.round(x * RW - 0.5), Y = Math.round(y * RH - 0.5); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const q = X + a, w = Y + b; if (q < 0 || w < 0 || q >= RW || w >= RH) continue; const m = mmOf(lev[w * RW + q]), k = a || b ? 1 : 4; top += m * k; n += k; } return n ? top / n : 0; };
+  if (!ts.length) return out; for (const at of ts) out.push({ at, mm: take(HD.frames.get(at).lev, u, v) }); const last = ts.at(-1), f = flowFor(last), [a, b] = flowAt(f, u, v); for (let m = 5; last + m * MIN <= Date.now() + 125 * MIN; m += 5) out.push({ at: last + m * MIN, mm: take(HD.frames.get(last).lev, u - a * m / RW, v - b * m / RH) }); return out;
+}
+let GL = null;
+function startGl() {
+  const c = document.createElement("canvas"), g = c.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false }); if (!g) return null;
+  const sh = (type, src) => { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s)); return s; }, p = g.createProgram();
+  g.attachShader(p, sh(g.VERTEX_SHADER, "attribute vec2 a;attribute vec2 f;uniform vec4 m;varying vec2 uv,fl;void main(){uv=a;fl=f;gl_Position=vec4(a*m.xy+m.zw,0.,1.);}"));
+  g.attachShader(p, sh(g.FRAGMENT_SHADER, `precision highp float;varying vec2 uv,fl;uniform sampler2D A,B,P;uniform vec4 t;uniform float glow;const vec2 S=vec2(${RW}.,${RH}.);
+    float cub(sampler2D s,vec2 q){vec2 x=q*S,c=floor(x-.5)+.5,f=x-c,w0=f*(-.4+f*(.8-.4*f)),w1=1.+f*f*(-2.4+1.4*f)*1.,w3=f*f*(-.4+.4*f);w1=1.+f*f*(-2.6+1.6*f);vec2 w2=1.-w0-w1-w3,w12=w1+w2,p0=(c-1.)/S,p3=(c+2.)/S,p12=(c+w2/w12)/S;
+      float r=texture2D(s,vec2(p12.x,p0.y)).r*w12.x*w0.y+texture2D(s,vec2(p0.x,p12.y)).r*w0.x*w12.y+texture2D(s,p12).r*w12.x*w12.y+texture2D(s,vec2(p3.x,p12.y)).r*w3.x*w12.y+texture2D(s,vec2(p12.x,p3.y)).r*w12.x*w3.y;
+      float n=w12.x*w0.y+w0.x*w12.y+w12.x*w12.y+w3.x*w12.y+w12.x*w3.y;return clamp(r/n,0.,1.);}
+    void main(){vec2 k=fl/S,qa=uv-k*t.x,qb=uv+k*t.y;float v=mix(cub(A,qa),t.z>0.?cub(B,qb):0.,t.z);
+      if(qa.x<0.||qa.y<0.||qa.x>1.||qa.y>1.)v=0.;float e=smoothstep(.035,.085,v);vec4 c=texture2D(P,vec2(clamp((v*255.-20.)/235.,0.,1.),.5));float al=c.a*e*t.w;gl_FragColor=vec4(c.rgb*al,al);}`));
+  g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); g.useProgram(p);
+  const N = 2, X = (FX - 1) * N, Y = (FY - 1) * N, pos = [], idx = []; for (let j = 0; j <= Y; j++) for (let i = 0; i <= X; i++) pos.push(i / X, j / Y); for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) { const q = j * (X + 1) + i; idx.push(q, q + 1, q + X + 1, q + 1, q + X + 2, q + X + 1); }
+  const vb = g.createBuffer(), fb = g.createBuffer(), ib = g.createBuffer(), a = g.getAttribLocation(p, "a"), f = g.getAttribLocation(p, "f"), U = n => g.getUniformLocation(p, n);
+  g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferData(g.ARRAY_BUFFER, new Float32Array(pos), g.STATIC_DRAW); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0); g.enableVertexAttribArray(f); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), g.STATIC_DRAW);
+  const tex = (unit, w, h, fmt, data) => { const t = g.createTexture(); g.activeTexture(g.TEXTURE0 + unit); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_ALIGNMENT, 1); g.texImage2D(g.TEXTURE_2D, 0, fmt, w, h, 0, fmt, g.UNSIGNED_BYTE, data); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); return t; };
+  const pal = new Uint8Array(1024), logs = SCALE.map(s => Math.log10(s[0] / 0.1) / 3); for (let i = 0; i < 256; i++) { const q = i / 255; let k = 1; while (k < SCALE.length - 1 && q > logs[k]) k++; const w = clamp((q - logs[k - 1]) / (logs[k] - logs[k - 1]), 0, 1); for (let c = 0; c < 4; c++) pal[i * 4 + c] = mix(SCALE[k - 1][c + 1], SCALE[k][c + 1], w) * (c === 3 ? 255 : 1); }
+  tex(2, 256, 1, g.RGBA, pal); g.uniform1i(U("A"), 0); g.uniform1i(U("B"), 1); g.uniform1i(U("P"), 2); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ZERO);
+  c.addEventListener("webglcontextlost", e => { e.preventDefault(); GL = null; HD.frames.forEach(f => f.tex = null); setTimeout(() => { try { GL = startGl(); } catch {} dirty = true; }, 500); });
+  return { c, g, tex, fb, f, m: U("m"), t: U("t"), count: idx.length, X, Y, was: null };
+}
+function drawHd(when) {
+  const ts = hdTimes(), last = ts.at(-1); if (!GL || when < ts[0] - 6 * MIN || when > last + 135 * MIN) return false; const { g } = GL; let a, b;
+  if (when >= last) a = b = last; else { b = ts.find(x => x >= when) ?? last; a = ts[Math.max(0, ts.indexOf(b) - 1)]; if (when <= ts[0]) a = b = ts[0]; }
+  const f = flowFor(Math.min(when, last)), at = Math.max(when, ts[0]), ahead = Math.max(0, at - last) / MIN, gap = (b - a) / MIN, part = gap ? (at - a) / (b - a) : 0;
+  for (const [unit, x] of [[0, a], [1, b]]) { const q = HD.frames.get(x); g.activeTexture(g.TEXTURE0 + unit); if (q.tex) g.bindTexture(g.TEXTURE_2D, q.tex); else q.tex = GL.tex(unit, RW, RH, g.LUMINANCE, q.lev); }
+  if (GL.was !== f) { const v = new Float32Array((GL.X + 1) * (GL.Y + 1) * 2); let n = 0; for (let j = 0; j <= GL.Y; j++) for (let i = 0; i <= GL.X; i++) { const [p, q] = flowAt(f, i / GL.X, j / GL.Y); v[n++] = p; v[n++] = q; } g.bindBuffer(g.ARRAY_BUFFER, GL.fb); g.bufferData(g.ARRAY_BUFFER, v, g.DYNAMIC_DRAW); g.vertexAttribPointer(GL.f, 2, g.FLOAT, false, 0, 0); GL.was = f; }
+  const cw = Math.round(W * dpr), ch = Math.round(H * dpr); if (GL.c.width !== cw || GL.c.height !== ch) { GL.c.width = cw; GL.c.height = ch; } g.viewport(0, 0, cw, ch); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+  g.uniform4f(GL.m, AREA.w * view.s / W * 2, -AREA.h * view.s / H * 2, sx(AREA.x) / W * 2 - 1, 1 - sy(AREA.y) / H * 2); g.uniform4f(GL.t, ahead || part * gap, (1 - part) * gap, ahead ? 0 : part, 1 - 0.3 * clamp(ahead / 120, 0, 1));
+  g.drawElements(g.TRIANGLES, GL.count, g.UNSIGNED_SHORT, 0); base.setTransform(1, 0, 0, 1, 0, 0); base.drawImage(GL.c, 0, 0); world(base); return true;
+}
 async function loadKnmi() {
+  if (!GL) try { GL = startGl(); } catch (e) { console.warn(e); }
+  if (GL && await loadHd()) { shown = ""; return HD.frames.size; }
   const last = five(now), from = last - 120 * MIN;
   for (const at of seen.keys()) if (at < from) seen.delete(at);
   await Promise.all(Array.from({ length: 25 }, (_, i) => last - i * 5 * MIN).filter(at => !seen.has(at)).map(async at => { const im = await picture(mapUrl(SEEN, at)); if (im) { seen.set(at, im); dirty = true; shown = ""; } }));
@@ -181,7 +263,7 @@ async function loadAhead() { // de open toegang van het KNMI staat 1 verzoek per
   for (let i = 1; i <= 12; i++) { const at = base + i * 10 * MIN; if (run !== aheadRun || miss > 3) return; const im = await picture(mapUrl(NEXT, at)); if (im) { ahead.set(at, im); dirty = true; shown = ""; } else miss++; await new Promise(ok => setTimeout(ok, 1100)); }
 }
 const closest = (map, when, max) => { let best = null, gap = max; for (const [at, im] of map) if (Math.abs(at - when) <= gap) { gap = Math.abs(at - when); best = { at, im }; } return best; };
-function knmi(when) { if (demo || !seen.size) return null; const newest = Math.max(...seen.keys()); if (when <= newest + 4 * MIN) { const f = closest(seen, when, 11 * MIN); return f && { ...f, kind: "gemeten" }; } const f = closest(ahead, when, 9 * MIN); return f && { ...f, kind: "verwacht" }; }
+function knmi(when) { if (demo) return null; if (HD.on) { const ts = hdTimes(), last = ts.at(-1); return when < ts[0] - 6 * MIN || when > last + 135 * MIN ? null : { hd: true, kind: when <= last + 4 * MIN ? "gemeten" : "doorgerekend" }; } if (!seen.size) return null; const newest = Math.max(...seen.keys()); if (when <= newest + 4 * MIN) { const f = closest(seen, when, 11 * MIN); return f && { ...f, kind: "gemeten" }; } const f = closest(ahead, when, 9 * MIN); return f && { ...f, kind: "verwacht" }; }
 async function loadRainviewer() { // reserve
   const r = await fetch("https://api.rainviewer.com/public/weather-maps.json"); if (!r.ok) throw new Error("HTTP " + r.status);
   const d = await r.json(), old = new Map(radar.map(f => [f.path, f]));
@@ -193,7 +275,7 @@ let series = [], seriesRun = 0;
 const leaves = (o, out = []) => { for (const [k, v] of Object.entries(o ?? {})) if (v && typeof v === "object") leaves(v, out); else if (/^\d{4}-\d\d-\d\dT/.test(k)) out.push({ at: Date.parse(k), mm: Math.max(0, parseFloat(v) || 0) }); return out; };
 async function ask(src, a, b) { const mx = (pick.x / 64000) * ROUND, my = (0.5 - (pick.y + 20000) / 64000) * ROUND, d = 750, r = await fetch(`${src.url}&REQUEST=GetFeatureInfo&LAYERS=${src.layer}&QUERY_LAYERS=${src.layer}&CRS=EPSG:3857&BBOX=${[mx - d, my - d, mx + d, my + d].map(Math.round)}&WIDTH=3&HEIGHT=3&I=1&J=1&INFO_FORMAT=application/json&TIME=${iso(a)}/${iso(b)}`); if (!r.ok) throw new Error("HTTP " + r.status); return leaves(await r.json()); }
 async function loadSeries() {
-  const run = ++seriesRun, last = five(now); series = []; if (demo) return;
+  const run = ++seriesRun, last = five(now); series = []; if (demo) return; if (HD.on) { series = hdPoint(pick.x, pick.y); strip(); summary(); dirty = true; return; }
   const quarter = fetch(`https://api.open-meteo.com/v1/forecast?latitude=${toLat(pick.y).toFixed(3)}&longitude=${toLon(pick.x).toFixed(3)}&minutely_15=precipitation&past_minutely_15=10&forecast_minutely_15=12&timeformat=unixtime`).then(r => r.json()).then(d => d.minutely_15.time.map((s, i) => ({ at: s * 1000 - 7.5 * MIN, mm: (d.minutely_15.precipitation[i] ?? 0) * 4 }))).catch(() => []);
   const [q, a, b] = await Promise.all([quarter, seen.size ? ask(SEEN, last - 120 * MIN, Math.max(...seen.keys())).catch(() => []) : [], ahead.size || seen.size ? ask(NEXT, last, last + 105 * MIN).catch(() => []) : []]);
   if (run !== seriesRun) return; const end = a.length ? Math.max(...a.map(p => p.at)) : 0, far = b.length ? Math.max(...b.map(p => p.at)) : 0;
@@ -217,7 +299,7 @@ const cells = Array.from({ length: FW * FH }, (_, i) => cellOf(FULL, FULL.x + (i
 const F = { temp: field(), cloud: field(), rain: field() };
 const ramp = stops => v => { if (v <= stops[0][0]) return stops[0].slice(1); for (let i = 1; i < stops.length; i++) if (v <= stops[i][0]) { const a = stops[i - 1], b = stops[i], f = (v - a[0]) / (b[0] - a[0]); return [1, 2, 3, 4].map(k => mix(a[k], b[k], f)); } return stops.at(-1).slice(1); };
 const make = (stops, lo, hi) => { const n = 512, fn = ramp(stops), a = new Uint8ClampedArray(n * 4); for (let i = 0; i < n; i++) a.set(fn(lo + (hi - lo) * i / (n - 1)), i * 4); return { a, at: v => 4 * Math.round(clamp((v - lo) / (hi - lo), 0, 1) * (n - 1)) }; };
-const RAIN = make([[0, 255, 255, 255, 0], [0.08, 255, 255, 255, 0], [0.3, 255, 255, 255, 200], [1, 170, 170, 170, 225], [3, 85, 85, 85, 235], [8, 235, 130, 130, 240], [15, 225, 30, 30, 245]], 0, 15);   // dezelfde kleurvolgorde als het KNMI
+const RAIN = make([[0, 176, 220, 250, 0], [0.06, 176, 220, 250, 0], [0.3, 130, 196, 246, 190], [0.8, 70, 155, 236, 220], [2, 30, 105, 215, 235], [4, 35, 62, 175, 240], [7, 116, 58, 180, 245], [11, 245, 200, 60, 250], [15, 242, 160, 50, 250]], 0, 15);
 const TEMP = make([[-12, 120, 70, 170, 190], [-4, 70, 90, 200, 190], [2, 60, 160, 215, 190], [8, 80, 185, 150, 190], [14, 190, 205, 90, 190], [20, 245, 185, 70, 190], [27, 235, 100, 55, 190], [36, 170, 30, 60, 190]], -12, 36);
 const NS = 256, noise = (() => { // naadloze ruis voor de structuur van de wolken
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, out = new Float32Array(NS * NS);
@@ -227,7 +309,7 @@ const fog = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b
 function paint(name, when, m) {
   const { g, d, c } = F[name], px = d.data, [h, f] = frac(m, when, name === "rain" ? 0.5 : 0), A = m[name][h], B = m[name][h + 1], mid = new Float32Array(A.length);
   for (let i = 0; i < A.length; i++) mid[i] = mix(A[i], B[i], f);
-  if (name === "cloud") { const c0 = nearest(cellOf(model.box, 900, 900)), [h0] = frac(model, when), hrs = (when - model.times[0]) / HOUR, ox = -model.u[h0][c0] * hrs * 0.13, oy = -model.v[h0][c0] * hrs * 0.13, kx = m.box.w / FW * 0.13, ky = m.box.h / FH * 0.13, near = m.box.w < FULL.w ? 0.4 : 0, tone = night ? 120 : mix(222, 150, lightness);
+  if (name === "cloud") { const c0 = nearest(cellOf(model.box, 900, 900)), [h0] = frac(model, when), hrs = (when - model.times[0]) / HOUR, ox = -model.u[h0][c0] * hrs * 0.13, oy = -model.v[h0][c0] * hrs * 0.13, kx = m.box.w / FW * 0.13, ky = m.box.h / FH * 0.13, near = m.box.w < FULL.w ? 0.4 : 0, tone = night ? 120 : 168;
     for (let i = 0; i < cells.length; i++) { const cover = lerp(mid, cells[i]) / 100, nx = m.box.x * 0.13 + (i % FW) * kx + ox, ny = m.box.y * 0.13 + Math.floor(i / FW) * ky + oy; let v = fog(nx, ny); if (near) v = v * (1 - near) + fog(nx * 4.3, ny * 4.3) * near; const a = clamp((cover * 1.25 - v) / 0.35, 0, 1), k = i * 4, sh = tone + 33 * (1 - v); px[k] = sh; px[k + 1] = sh + 3; px[k + 2] = sh + 8; px[k + 3] = a * (70 + 120 * cover); }
   } else { const R = name === "rain" ? RAIN : TEMP; for (let i = 0; i < cells.length; i++) { const s = R.at(lerp(mid, cells[i])), k = i * 4; px[k] = R.a[s]; px[k + 1] = R.a[s + 1]; px[k + 2] = R.a[s + 2]; px[k + 3] = R.a[s + 3]; } }
   g.putImageData(d, 0, 0); return c;
@@ -241,7 +323,7 @@ const low = () => Math.max(W / FULL.w, H / FULL.h), TOP = 24;
 const tiles = new Map(); let lightness = 0;
 const tileOf = (z, x, y, load) => { const id = z + "/" + x + "/" + y; let k = tiles.get(id); if (!k && load) { k = { ok: false }; tiles.set(id, k); const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 256; const q = c.getContext("2d"); q.fillStyle = "#fff"; q.globalCompositeOperation = "copy"; q.drawImage(im, 0, 0); q.globalCompositeOperation = "difference"; q.fillStyle = "#fff"; q.fillRect(0, 0, 256, 256); q.globalCompositeOperation = "screen"; q.fillStyle = "#14262e"; q.fillRect(0, 0, 256, 256); q.globalCompositeOperation = "destination-in"; q.drawImage(im, 0, 0); k.dark = c; k.ok = true; dirty = true; }; k.im = im; im.src = `https://service.pdok.nl/kadaster/brt-achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/${String(z).padStart(2, "0")}/${x}/${y}.png`; if (tiles.size > 260) for (const old of [...tiles.keys()].slice(0, 60)) tiles.delete(old); } else if (k && load) { tiles.delete(id); tiles.set(id, k); } return k; };
 function drawTiles(g) {
-  const fade = clamp((view.s - 0.8) / 0.7, 0, 1); if (!fade) { lightness = 0; return; }
+  const fade = clamp((view.s - 0.72) / 0.5, 0, 1); if (!fade) { lightness = 0; return; }
   const z = clamp(Math.round(Math.log2(view.s * 1000 / 256) + 6 + (dpr > 1.4 ? 0.6 : 0)), 7, 14), n = 2 ** (z - 6), size = 1000 / n, v = viewBox(), at = (u, o) => Math.floor((u / 1000 + o) * n), x0 = at(Math.max(v.x, 480), 32), x1 = at(Math.min(v.x + v.w, 1300), 32), y0 = at(Math.max(v.y, 560), 20), y1 = at(Math.min(v.y + v.h, 1540), 20);
   let all = 0, ok = 0; g.globalAlpha = fade;
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const wx = x * size - 32000, wy = y * size - 20000, k = tileOf(z, x, y, true); all++; if (k.ok) { ok++; g.drawImage(night ? k.dark : k.im, wx, wy, size * 1.002, size * 1.002); continue; }
@@ -261,7 +343,7 @@ function drawBase() {
     const m = active(), lay = name => g.drawImage(paint(name, t, m), m.box.x, m.box.y, m.box.w, m.box.h);
     if (on.temp && !fake) { g.globalAlpha = 1 - 0.35 * lightness; lay("temp"); g.globalAlpha = 1; } if (on.cloud && !fake) lay("cloud");
     if (on.rain) { const k = knmi(t), f = k ? null : measured(); g.globalAlpha = 0.93;
-      if (k) { g.imageSmoothingEnabled = view.s < 1.6; g.drawImage(k.im, AREA.x, AREA.y, AREA.w, AREA.h); g.imageSmoothingEnabled = true; } else if (f) f.img.forEach(({ im, i, j }) => g.drawImage(im, i * 1000, j * 1000, 1000, 1000)); else if (!fake) lay("rain"); g.globalAlpha = 1; }
+      if (k?.hd) { g.globalAlpha = 1; drawHd(t); } else if (k) { g.imageSmoothingEnabled = view.s < 1.6; g.drawImage(k.im, AREA.x, AREA.y, AREA.w, AREA.h); g.imageSmoothingEnabled = true; } else if (f) f.img.forEach(({ im, i, j }) => g.drawImage(im, i * 1000, j * 1000, 1000, 1000)); else if (!fake) lay("rain"); g.globalAlpha = 1; }
   }
   g.lineJoin = "round"; g.lineWidth = 1 / view.s; g.strokeStyle = skin.edge + "90"; NEAR.forEach(p => g.stroke(p)); g.globalAlpha = 1 - lightness; g.lineWidth = 1.6 / view.s; g.strokeStyle = skin.edge; g.stroke(NL); g.lineWidth = 1 / view.s; g.strokeStyle = skin.edge; g.stroke(LAKE); g.globalAlpha = 1;
 }
@@ -277,7 +359,7 @@ function drawTop(ms) {
   const label = c => { const x = sx(c.x), y = sy(c.y); if (x < 0 || y < 70 || x > W || y > H) return; const here = c.name === pick.name; if (quiet && !here) return;
     const text = c.name + (on.temp && model && !fake ? " " + Math.round(value("temp", c.x, c.y, t)) + "°" : ""), small = c.pop < 60000; g.font = (here ? "700 14px" : small ? "500 13px" : "600 14px") + " Barlow, sans-serif"; const w = g.measureText(text).width, left = x + 10 + w > W - 6, gap = here ? 12 : 9, tx = left ? x - gap - w : x + gap, b = [tx - 4, y - 11, tx + w + 4, y + 11];
     if (boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return; boxes.push(b);
-    g.lineWidth = 3.5; g.strokeStyle = "#10242cd0"; g.strokeText(text, tx, y); g.fillStyle = "#fff"; g.fillText(text, tx, y); if (!here) { g.beginPath(); g.arc(x, y, small ? 2 : 3, 0, 7); g.lineWidth = 2; g.stroke(); g.fill(); } };
+    g.lineWidth = 3.5; g.strokeStyle = night ? "#0a1a22d8" : "#fffffff0"; g.strokeText(text, tx, y); g.fillStyle = night ? "#fff" : "#172a2c"; g.fillText(text, tx, y); if (!here) { g.beginPath(); g.arc(x, y, small ? 2 : 3, 0, 7); g.lineWidth = 2; g.stroke(); g.fill(); } };
   label(pick); for (const c of CITIES) if (c.rank <= rank && c.name !== pick.name) label(c);
   if (view.s > 0.85) { const least = 60000 / (view.s / 0.85) ** 2.2; for (const c of PLACES) { if (c.pop < least || boxes.length > 70) break; if (c.name !== pick.name) label(c); } }
   g.beginPath(); g.arc(px, py, 7, 0, 7); g.fillStyle = "#d5382a"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#fff"; g.stroke();
@@ -287,9 +369,9 @@ const bits = Array.from({ length: 420 }, () => ({ x: 0, y: 0, life: 0 }));
 function clearWind() { windG.setTransform(1, 0, 0, 1, 0, 0); windG.clearRect(0, 0, W * dpr, H * dpr); bits.forEach(b => b.life = 0); }
 function drawWind(dt) {
   if (!on.wind || !model || fake) return; const g = windG; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (calm) { g.clearRect(0, 0, W, H); const A = active(); g.strokeStyle = lightness > 0.5 && !night ? "#24404a" : "#fff"; g.lineWidth = 2; A.points.forEach((p, i) => { const h = frac(A, t)[0], u = A.u[h][i], v = A.v[h][i], s = Math.hypot(u, v) || 1, x = sx(p.x), y = sy(p.y), a = u / s * 11, b = v / s * 11; g.beginPath(); g.moveTo(x - a, y - b); g.lineTo(x + a, y + b); g.lineTo(x + a - (a + b) * 0.5, y + b - (b - a) * 0.5); g.stroke(); }); return; }
+  if (calm) { g.clearRect(0, 0, W, H); const A = active(); g.strokeStyle = !night ? "#24404a" : "#fff"; g.lineWidth = 2; A.points.forEach((p, i) => { const h = frac(A, t)[0], u = A.u[h][i], v = A.v[h][i], s = Math.hypot(u, v) || 1, x = sx(p.x), y = sy(p.y), a = u / s * 11, b = v / s * 11; g.beginPath(); g.moveTo(x - a, y - b); g.lineTo(x + a, y + b); g.lineTo(x + a - (a + b) * 0.5, y + b - (b - a) * 0.5); g.stroke(); }); return; }
   g.globalCompositeOperation = "destination-out"; g.fillStyle = `rgba(0,0,0,${clamp(dt / 260, 0.03, 0.3)})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "source-over";
-  const A = active(), [h, f] = frac(A, t), U = A.u, V = A.v, n = Math.min(bits.length, Math.round(W * H / 900)); g.lineWidth = 1.6; g.lineCap = "round"; g.strokeStyle = lightness > 0.5 && !night ? "#1f3b45c8" : "#ffffffc0"; g.beginPath();
+  const A = active(), [h, f] = frac(A, t), U = A.u, V = A.v, n = Math.min(bits.length, Math.round(W * H / 900)); g.lineWidth = 1.6; g.lineCap = "round"; g.strokeStyle = !night ? "#1f3b45c8" : "#ffffffc0"; g.beginPath();
   for (let i = 0; i < n; i++) { const b = bits[i]; if (b.life <= 0) { b.x = Math.random() * W; b.y = Math.random() * H; b.life = 500 + Math.random() * 1800; }
     const c = cellOf(A.box, ux(b.x), uy(b.y)), u = mix(lerp(U[h], c), lerp(U[h + 1], c), f), v = mix(lerp(V[h], c), lerp(V[h + 1], c), f), k = dt * 0.0019, nx = b.x + u * k, ny = b.y + v * k; g.moveTo(b.x, b.y); g.lineTo(nx, ny); b.x = nx; b.y = ny; b.life -= dt; if (nx < 0 || ny < 0 || nx > W || ny > H) b.life = 0; }
   g.stroke();
@@ -304,7 +386,7 @@ function panel() {
   $("tonow").hidden = playing || Math.abs(t - Date.now()) < 8 * MIN || !$("week").hidden || demo;
   if (!model) return; const round = five(t + 2.5 * MIN), k = knmi(t), key = [round, pick.x, pick.y, k?.kind, !!measured(), demo, series.length].join(); if (key === shown) return; shown = key;
   const mm = rainAt(t), u = value("u", pick.x, pick.y, t), v = value("v", pick.x, pick.y, t), speed = Math.hypot(u, v), dir = (Math.atan2(-u, v) * 180 / Math.PI + 360) % 360, s = stormAt(pick.x, pick.y, t);
-  $("place").textContent = pick.name; $("when").innerHTML = fmt(round, { weekday: "short" }) + " " + clock(round) + "<small>" + (demo ? "geen verbinding" : k ? k.kind + ", KNMI" : measured() ? "gemeten, RainViewer" : t < now ? "berekend" : "verwachting") + "</small>"; $("t").setAttribute("aria-valuetext", clock(round));
+  $("place").textContent = pick.name; $("when").innerHTML = fmt(round, { weekday: "short" }) + " " + clock(round) + "<small>" + (demo ? "geen verbinding" : k ? k.kind === "doorgerekend" ? "verwacht, berekend" : k.kind + ", KNMI" : measured() ? "gemeten, RainViewer" : t < now ? "berekend" : "verwachting") + "</small>"; $("t").setAttribute("aria-valuetext", clock(round));
   $("facts").innerHTML = [["Temp.", Math.round(value("temp", pick.x, pick.y, t)) + "°C"], [mm < 0.1 ? "Regen" : "mm/uur", mm < 0.1 ? "droog" : mm.toFixed(1).replace(".", ",")], ["Wind", ["N", "NO", "O", "ZO", "Z", "ZW", "W", "NW"][Math.round(dir / 45) % 8] + " " + bft(speed)], ["Bewolkt", Math.round(value("cloud", pick.x, pick.y, t)) + "%"], ["Onweer", s === 2 ? "ja" : s ? "kans" : "nee", s]].map(([k, val, hot], i) => fake && (demo || i !== 1) ? [k, "–"] : [k, val, hot]).map(([k, val, hot]) => `<div><dt>${k}</dt><dd${hot ? ' class="hot"' : ""}>${val}</dd></div>`).join("");
 }
 function strip() {
@@ -344,7 +426,7 @@ $("t").oninput = e => { setPlay(false); t = start + e.target.value * MIN; dirty 
 function span() { now = Date.now(); start = five(now) - 120 * MIN; end = start + (mode === "radar" ? 4 : 26) * HOUR; $("t").min = 0; $("t").max = (end - start) / MIN; t = clamp(t, start, end); document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === (!$("loop").hidden ? "knmi" : !$("week").hidden ? "week" : mode))); strip(); dirty = true; }
 $("mode").onclick = e => { const m = e.target.dataset.m, L = $("loop"); if (!m) return; L.hidden = m !== "knmi"; $("week").hidden = m !== "week"; $("zoom").hidden = $("layers").hidden = m === "week"; if (m === "week") { setPlay(false); loadWeek(); $("tonow").hidden = true; document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); return; } if (m === "knmi") { setPlay(false); L.firstElementChild.src = "https://cdn.knmi.nl/knmi/map/page/weer/actueel-weer/neerslagradar/WWWRADARLGT_loop.gif?" + five(Date.now()); document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); return; } mode = m; t = m === "radar" ? Date.now() - 120 * MIN : Date.now(); span(); };
 $("again").onclick = () => { aheadAt = 0; load(true).then(() => { if (!demo && !calm) setPlay(true); }); };
-$("legend").onload = () => $("legend").hidden = false; $("src").ontoggle = () => { if (!$("legend").src) $("legend").src = SEEN.url + "&REQUEST=GetLegendGraphic&LAYER=" + SEEN.layer + "&STYLE=radar/nearest&FORMAT=image/png"; };
+$("legend").firstElementChild.style.background = "linear-gradient(90deg," + SCALE.map(q => `rgb(${q[1]},${q[2]},${q[3]}) ${Math.round(Math.log10(q[0] / 0.1) / 3 * 100)}%`) + ")";
 
 // --- Bediening van de kaart ---
 const touch = new Map(); let moved = 0;
@@ -372,7 +454,7 @@ async function load(first) {
   if (weather) { model = weather; demo = fake = false; } else if (!model || demo || fake) { model = sampleModel(); demo = !seenN; setPlay(false); fake = true; }
   if (!seenN) await loadRainviewer().catch(() => {});
   if (demo && radar.length) demo = false; $("block").hidden = !demo;
-  $("note").textContent = demo ? "" : !seenN ? (radar.length ? "KNMI niet bereikbaar, nu RainViewer" : "Geen radarbeeld, wel verwachting") : !weather ? fake ? "Alleen radar: het weermodel is niet bereikbaar" : "Verversen lukte niet" : "";
+  $("note").textContent = demo ? "" : !seenN ? (radar.length ? "KNMI niet bereikbaar, nu RainViewer" : "Geen radarbeeld, wel verwachting") : !weather ? fake ? "Alleen radar, het weermodel reageert niet" : "Verversen lukte niet" : "";
   span(); loadSeries(); wantFine(); showStar();
 }
 applyLook(); $("theme").onclick = () => { look = { auto: "nacht", nacht: "dag", dag: "auto" }[look]; store.set("thema", look); applyLook(); say(look === "auto" ? "Dag of nacht: automatisch" : look === "nacht" ? "Nachtmodus" : "Dagmodus"); clearWind(); };
