@@ -507,7 +507,7 @@ function liLoad(at) {
   if (LI.frames.has(at)) return; const q = { at, im: null, cl: null }; LI.frames.set(at, q); if (LI.frames.size > 40) LI.frames.delete(LI.frames.keys().next().value);
   const get = cors => { const im = new Image(); if (cors) im.crossOrigin = "anonymous"; im.onload = () => { q.im = im; if (cors) try { const c = document.createElement("canvas"); c.width = 800; c.height = 800; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, 800, 800); const d = g.getImageData(0, 0, 800, 800).data, cells = new Map();
         for (let y = 0; y < 800; y++) for (let x = 0; x < 800; x++) if (d[(y * 800 + x) * 4 + 3] > 60) { const wx = ROOM.x + (x + 0.5) / 800 * ROOM.w, wy = ROOM.y + (y + 0.5) / 800 * ROOM.h, id = Math.floor(wx / 30) + "," + Math.floor(wy / 30), c = cells.get(id) ?? { x: 0, y: 0, n: 0 }; c.x += wx; c.y += wy; c.n++; cells.set(id, c); }
-        q.cl = [...cells.values()].map(c => ({ id: Math.floor(c.x / c.n / 60) + "," + Math.floor(c.y / c.n / 60), x: c.x / c.n, y: c.y / c.n, n: c.n })); LI.read = true; } catch { LI.read = false; } else if (LI.read === undefined) LI.read = false; liSum(); dirty = true; };
+        q.cl = [...cells.values()].map(c => ({ id: Math.floor(c.x / c.n / 60) + "," + Math.floor(c.y / c.n / 60), x: c.x / c.n, y: c.y / c.n, n: c.n })).sort((a, b) => b.n - a.n); LI.read = true; } catch { LI.read = false; } else if (LI.read === undefined) LI.read = false; liSum(); dirty = true; };
     im.onerror = () => { if (cors && LI.read !== true) get(false); }; im.src = liUrl(at) + (cors ? "" : "&_=1"); };
   get(LI.read !== false);
 }
@@ -518,10 +518,10 @@ function liSum() {
 }
 function drawLi(g, ms) {   // kleine flitsjes precies op de gemeten plek: vers is helder en flikkert even, ouder is kleiner en vager
   if (!on.bolt || mode !== "radar" || demo) return; if (t < Date.now() - 4 * MIN) for (let k = 0; k < 3; k++) liLoad(five(t) - k * 5 * MIN);
-  const taken = new Set(), k = clamp(0.3 + 0.07 * view.s, 0.32, 0.55), frames = [...LI.frames.values()].filter(q => q.im).sort((a, b) => b.at - a.at);
+  const taken = [], k = clamp(0.3 + 0.07 * view.s, 0.32, 0.55), frames = [...LI.frames.values()].filter(q => q.im).sort((a, b) => b.at - a.at);
   for (const q of frames) { const age = (t - q.at) / MIN; if (age < -1 || age > 21) continue; const fresh = age < 6, fade = fresh ? 1 : 0.75 - 0.45 * (age - 6) / 15;
     if (!q.cl) { g.globalAlpha = 0.3 * fade; g.drawImage(q.im, sx(ROOM.x), sy(ROOM.y), ROOM.w * view.s, ROOM.h * view.s); continue; }   // de plekken zijn niet uit te lezen: dan het beeld zelf, vaag
-    q.cl.forEach((c, i) => { const x = sx(c.x), y = sy(c.y); if (x < -20 || y < 56 || x > W + 20 || y > H + 20) return; const id = Math.round(x / 15) + "," + Math.round(y / 15); if (taken.has(id)) return; taken.add(id);
+    q.cl.forEach((c, i) => { const x = sx(c.x), y = sy(c.y); if (x < -20 || y < 56 || x > W + 20 || y > H + 20) return; if (taken.length > 160 || taken.some(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 < 1100)) return; taken.push([x, y]);   // niet dichter dan 33 punten op elkaar: het hart van elk flitsgebied eerst
       const s = fresh ? k : k * 0.78, flick = fresh && !calm ? Math.max(0, Math.sin(ms / 130 + i * 2.1 + q.at % 7) * Math.sin(ms / 470 + i)) ** 2 : 0;
       if (flick > 0.04) { const rr = 24 * k * (1 + flick), glow = g.createRadialGradient(x, y, 0, x, y, rr); glow.addColorStop(0, `rgba(255,244,170,${0.55 * flick})`); glow.addColorStop(1, "rgba(255,220,90,0)"); g.globalAlpha = 1; g.fillStyle = glow; g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); }
       g.globalAlpha = fade; g.save(); g.translate(x, y); g.scale(s, s); g.lineWidth = 2.2 / s; g.strokeStyle = "#1c1038"; g.stroke(BOLT); g.fillStyle = fresh ? "#ffe45c" : "#f3d98a"; g.fill(BOLT); g.restore(); }); }
