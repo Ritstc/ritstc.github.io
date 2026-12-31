@@ -40,6 +40,12 @@ dialog form{display:flex;gap:8px}dialog input{flex:1;height:48px;padding:0 14px;
 #block{position:absolute;inset:auto 16px 50%;transform:translateY(50%);max-width:380px;margin:auto;padding:18px;border-radius:16px;background:var(--paper);box-shadow:0 6px 24px #0004}#block b{display:block;font-size:20px;margin-bottom:4px}#block button{display:block;margin-top:12px;height:44px;padding:0 18px;border-radius:22px;background:var(--red);color:#fff;font-weight:600}#block[hidden],#loop[hidden],#zoom[hidden]{display:none}
 #loop{position:absolute;inset:0;margin:0;background:#3592bc;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}#loop img{width:100%;min-height:0;object-fit:contain}#loop figcaption{padding:8px;color:#fff;font-size:14px;font-weight:600}
 #note:empty{display:none}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 52%,#0007 100%),linear-gradient(#0006,transparent 20%,transparent 80%,#0005)}:root:not([data-dm]) #vig{opacity:.3}
+@keyframes rise{from{opacity:0}}#map canvas{animation:rise 1.6s ease both}
+html #when{position:fixed;left:16px;top:calc(76px + env(safe-area-inset-top));z-index:1;text-align:left;font-size:clamp(34px,11vw,46px);line-height:1;font-weight:700;letter-spacing:-.5px;color:#fff;text-shadow:0 2px 16px #000c;pointer-events:none}html #when small{margin-top:5px;font-size:14px;font-weight:600;letter-spacing:0;color:#fff;text-shadow:0 1px 3px #000,0 0 10px #000}
+html:not([data-dm]) #when,html:not([data-dm]) #when small{color:#14231f;text-shadow:0 1px 10px #fff}html body.wk #when{display:none}
+#share{flex:none;width:44px;height:44px;margin:-8px -8px -8px 0;background:none;display:grid;place-items:center}
+#chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:7px 0 0}#chips:empty{display:none}#chips span{flex:none;padding:4px 10px;border-radius:14px;background:var(--seg);font-size:13px;font-weight:600;white-space:nowrap}#chips .hot{background:#7a3fc0;color:#fff}#chips .bolt{background:#f3d04a;color:#2a2100}#chips .warn{background:#e9820e;color:#fff}
 #panel{background:var(--paper);padding:14px 16px calc(12px + env(safe-area-inset-bottom))}
 #head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #place{font-size:22px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -64,14 +70,14 @@ dialog form{display:flex;gap:8px}dialog input{flex:1;height:48px;padding:0 14px;
 #knob{position:absolute;top:-4px;bottom:14px;width:4px;margin-left:-2px;border-radius:2px;background:var(--red);pointer-events:none}
 #t:focus-visible~#knob{outline:3px solid var(--ink)}
 #src{margin:8px 0 0;font-size:13px;color:var(--soft)}#src a{color:inherit}#src summary{cursor:pointer;padding:4px 0}#src p{margin:4px 0}#legend{display:flex;flex-wrap:wrap;justify-content:space-between;max-width:420px;margin:6px 0}#legend i{flex:1 0 100%;height:12px;border-radius:6px}
-@media(min-width:760px){#panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:0 28px;align-items:center}#src{grid-column:1/-1}#panel>div:first-child{grid-row:1/3}#mode,#time{grid-column:2}#facts{margin-bottom:0}}
+@media(max-height:700px){html #when{font-size:30px}html #when small{display:none}}@media(min-width:760px){html #when{top:70px}#panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:0 28px;align-items:center}#src{grid-column:1/-1}#panel>div:first-child{grid-row:1/3}#mode,#time{grid-column:2}#facts{margin-bottom:0}}
 @media(max-width:560px){#layers{gap:5px;padding:0 8px}#layers button{flex:1 1 0;white-space:nowrap;flex-direction:column;justify-content:center;gap:2px;height:54px;padding:0;border-radius:14px;font-size:13px}}
 @media(max-width:359px){#facts dd{font-size:15px}}
 </style>
 </head>
 <body>
 <main id="map" aria-label="Weerkaart van Nederland. Tik op de kaart om een plek te kiezen.">
-  <canvas id="base"></canvas><canvas id="wind"></canvas><canvas id="top"></canvas>
+  <canvas id="base"></canvas><canvas id="wind"></canvas><canvas id="top"></canvas><div id="vig"></div>
   <nav id="layers" aria-label="Lagen"></nav>
   <div id="block" role="alert" hidden><b>Geen live weer</b>Deze kaart kan hier geen verbinding maken met het KNMI. Kijk je in de Claude-app? Download het bestand en open het in Chrome.<button id="again">Opnieuw proberen</button></div>
   <figure id="loop" hidden><img alt="KNMI-radar van het afgelopen uur met gemeten blikseminslagen"><figcaption>Neerslag en gemeten bliksem, KNMI</figcaption></figure>
@@ -81,15 +87,16 @@ dialog form{display:flex;gap:8px}dialog input{flex:1;height:48px;padding:0 14px;
   <div id="zoom"><button id="theme" aria-label="Dag of nacht"></button><button id="gps" aria-label="Mijn locatie"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button id="zin" aria-label="Inzoomen">+</button><button id="zout" aria-label="Uitzoomen">−</button></div>
 </main>
 <section id="panel">
-  <div><div id="head"><button id="pick" aria-label="Kies een plaats"><span id="place">Amsterdam</span><svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button id="star" aria-label="Bewaar deze plaats"><svg class="ic" viewBox="0 0 24 24"><path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/></svg></button><div id="when"></div></div>
-  <p id="sum" role="status"></p><p id="aim"></p>
+  <div><div id="head"><button id="pick" aria-label="Kies een plaats"><span id="place">Amsterdam</span><svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button id="star" aria-label="Bewaar deze plaats"><svg class="ic" viewBox="0 0 24 24"><path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/></svg></button><button id="share" aria-label="Deel deze plek"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500 12 3.500l4 4M6 12v7h12v-7"/></svg></button><div id="when"></div></div>
+  <p id="sum" role="status"></p><p id="aim"></p><div id="chips"></div>
   <dl id="facts"></dl></div>
   <div id="mode" role="group" aria-label="Periode"><button data-m="radar">Radar</button><button data-m="dag">24 uur</button><button data-m="week">7 dagen</button><button data-m="knmi">Bliksem</button></div>
   <div id="time"><button id="play" aria-label="Afspelen"></button>
     <div id="track"><div id="bars"></div><div id="hours"></div><div id="nowline"></div><input id="t" type="range" step="10" aria-label="Tijd"><div id="knob"></div></div></div>
-  <details id="src"><summary>Bronnen en legenda</summary>
+  <details id="src"><summary>Bronnen en legenda · KNMI, EUMETSAT, NASA</summary>
     <div id="legend"><i></i><span>0,1</span><span>1</span><span>10</span><span>100 mm/u</span></div>
     <p>Gemeten radar: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0), hier vloeiend getekend. De komende 2 uur berekent deze kaart zelf uit de beweging van de buien. Roze is het deel dat de gekozen plaats kan raken; het percentage is het natte deel van de strook die eroverheen trekt. Reserve: <a href="https://www.rainviewer.com/">RainViewer</a>. Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
+    <p>Satelliet en bliksem vanuit de ruimte: <a href="https://view.eumetsat.int/">EUMETSAT</a> (Meteosat-12, GeoColour met nachtkaart van NASA). <span id="listat"></span></p>
     <p><a href="https://cdn.knmi.nl/knmi/map/page/weer/actueel-weer/neerslagradar/WWWRADARLGT_loop.gif">Gemeten blikseminslagen bij het KNMI</a></p></details>
 </section>
 <dialog id="places" aria-label="Plaats kiezen"><form method="dialog"><input id="q" type="search" placeholder="Zoek een plaats" aria-label="Zoek een plaats" autocomplete="off"><button value="x">Sluit</button></form><div id="found"></div></dialog>
@@ -108,11 +115,11 @@ const CITIES = [["Amsterdam", 52.37, 4.9, 1], ["Rotterdam", 51.92, 4.48, 1], ["G
 
 const PLACES = NAMES.split(";").map(v => { const [name, x, y, pop] = v.split("|"); return { name, x: +x, y: +y, pop: +pop }; });
 
-const LAYERS = [["rain", "Regen", "M12 3s-6 6.5-6 11a6 6 0 0 0 12 0c0-4.500-6-11-6-11z"], ["cloud", "Wolken", "M7 19a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 9.500 4.800 4.800 0 0 1 17.500 19z"], ["bolt", "Onweer", "M13 3 5 14h6l-1 7 8-11h-6z"], ["hit", "Raakt mij", "M12 3v4M12 17v4M3 12h4M17 12h4M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z"], ["wind", "Wind", "M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"], ["temp", "Temp.", "M12 4a2 2 0 0 0-2 2v8a4 4 0 1 0 4 0V6a2 2 0 0 0-2-2zM12 10v7"]];
-const on = { rain: true, hit: true, cloud: false, bolt: true, wind: false, temp: false };
-try { const saved = JSON.parse(localStorage.getItem("lagen2")); for (const k in on) if (typeof saved?.[k] === "boolean") on[k] = saved[k]; } catch {}
+const LAYERS = [["rain", "Regen", "M12 3s-6 6.5-6 11a6 6 0 0 0 12 0c0-4.500-6-11-6-11z"], ["cloud", "Satelliet", "M7 19a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 9.500 4.800 4.800 0 0 1 17.500 19z"], ["bolt", "Onweer", "M13 3 5 14h6l-1 7 8-11h-6z"], ["hit", "Raakt mij", "M12 3v4M12 17v4M3 12h4M17 12h4M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z"], ["wind", "Wind", "M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"], ["temp", "Temp.", "M12 4a2 2 0 0 0-2 2v8a4 4 0 1 0 4 0V6a2 2 0 0 0-2-2zM12 10v7"]];
+const on = { rain: true, hit: true, cloud: true, bolt: true, wind: false, temp: false };
+try { const saved = JSON.parse(localStorage.getItem("lagen3")); for (const k in on) if (typeof saved?.[k] === "boolean") on[k] = saved[k]; } catch {}
 $("layers").innerHTML = LAYERS.map(([k, name, d]) => `<button data-k="${k}" aria-pressed="${on[k]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${name}</button>`).join("");
-$("layers").onclick = e => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k; on[k] = !on[k]; b.setAttribute("aria-pressed", on[k]); try { localStorage.setItem("lagen2", JSON.stringify(on)); } catch {} clearWind(); dirty = true; };
+$("layers").onclick = e => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k; on[k] = !on[k]; b.setAttribute("aria-pressed", on[k]); try { localStorage.setItem("lagen3", JSON.stringify(on)); } catch {} clearWind(); if (on.cloud) satWarm(); dirty = true; };
 
 // Dag en nacht: vanzelf naar de stand van de zon, of vast gekozen
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -125,7 +132,8 @@ let hint = 0; const say = text => { $("note").textContent = text; clearTimeout(h
 
 // Toestand
 let model = null, fine = null, mode = "radar", fake = false, demo = false, radar = [], radarHost = "", start = 0, end = 0, now = Date.now(), t = now, playing = false, dirty = true;
-let pick = store.get("plaats", null) ?? { name: "Amsterdam", x: CITIES[0].x, y: CITIES[0].y }, W = 0, H = 0, dpr = 1, view = { s: 0, cx: toX(5.25), cy: toY(52.2) };
+const linked = (() => { const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),(.{1,40})$/.exec(new URLSearchParams(location.search).get("p") ?? ""); return m && +m[1] > 49.6 && +m[1] < 55.4 && +m[2] > 0.9 && +m[2] < 9.8 ? { name: m[3], x: toX(+m[2]), y: toY(+m[1]) } : null; })();
+let pick = linked ?? store.get("plaats", null) ?? { name: "Amsterdam", x: CITIES[0].x, y: CITIES[0].y }, W = 0, H = 0, dpr = 1, view = { s: 0, cx: toX(5.25), cy: toY(52.2) };
 
 // --- Data ---
 const gridOf = box => Array.from({ length: GX * GY }, (_, i) => ({ x: box.x + (i % GX) * box.w / (GX - 1), y: box.y + Math.floor(i / GX) * box.h / (GY - 1) }));
@@ -237,7 +245,7 @@ const PAL = (() => { const pal = new Uint8Array(1024), logs = SCALE.map(q => Mat
 function drawCpu(A, B, f, back, fore, part, fade, h, w) {
   const q = Math.max(1.5, Math.sqrt(W * H / 90000)), cw = Math.ceil(W / q), ch = Math.ceil(H / q); if (cpu.c.width !== cw || cpu.c.height !== ch) { cpu.c.width = cw; cpu.c.height = ch; cpu.g = cpu.c.getContext("2d"); cpu.d = cpu.g.createImageData(cw, ch); }
   const d = cpu.d.data, kx = q / view.s / AREA.w, ky = q / view.s / AREA.h, u0 = (ux(0) - AREA.x) / AREA.w, v0 = (uy(0) - AREA.y) / AREA.h, ff = h[2] ** 2 + h[3] ** 2, spd = Math.sqrt(ff);
-  const take = (L, x, y) => { x -= 0.5; y -= 0.5; const i = Math.floor(x), j = Math.floor(y); if (i < 0 || j < 0 || i >= RW - 1 || j >= RH - 1) return 0; const a = x - i, b = y - j, k = j * RW + i; return (L[k] * (1 - a) + L[k + 1] * a) * (1 - b) + (L[k + RW] * (1 - a) + L[k + RW + 1] * a) * b; };
+  const take = takeL;
   for (let j = 0, o = 0; j < ch; j++) for (let i = 0; i < cw; i++, o += 4) { d[o + 3] = 0; const u = u0 + (i + 0.5) * kx, v = v0 + (j + 0.5) * ky; if (u < 0 || v < 0 || u > 1 || v > 1) continue; const [fx, fy] = flowAt(f, u, v), x = u * RW, y = v * RH; let l = take(A, x - fx * back, y - fy * back); if (part) l += (take(B, x + fx * fore, y + fy * fore) - l) * part; if (l < 9) continue;
     const e = clamp((l - 9) / 12, 0, 1), k = clamp(Math.round((l - 20) / 235 * 255), 0, 255) * 4; let R = PAL[k], G = PAL[k + 1], Z = PAL[k + 2], al = PAL[k + 3] / 255; if (w[3]) { const dx = h[0] - x, dy = h[1] - y, s = (dx * h[2] + dy * h[3]) / ff; if (s >= w[0] && s <= w[1]) { const rr = 1.5 + 0.1 * spd * Math.max(0, s + w[2]), off = Math.hypot(dx - h[2] * s, dy - h[3] * s); if (off < rr) { const z = clamp((l - 20) / 150, 0, 1); R = mix(255, 189, z); G = mix(107, 0, z); Z = mix(178, 92, z); al = Math.max(al, 0.93); } } }
     d[o] = R; d[o + 1] = G; d[o + 2] = Z; d[o + 3] = 255 * al * e * fade; }
@@ -255,7 +263,7 @@ function startGl() {
     void main(){vec2 k=fl/S,qa=uv-k*t.x,qb=uv+k*t.y;float v=mix(cub(A,qa),t.z>0.?cub(B,qb):0.,t.z);
       if(qa.x<0.||qa.y<0.||qa.x>1.||qa.y>1.)v=0.;float e=smoothstep(.035,.085,v);vec4 c=texture2D(P,vec2(clamp((v*255.-20.)/235.,0.,1.),.5));float al=c.a*e*t.w;
       if(w.w>.5){vec2 d=h.xy-uv*S;float ff=dot(h.zw,h.zw),s=dot(d,h.zw)/ff,off=length(d-h.zw*s),R=1.5+.1*sqrt(ff)*max(0.,s+w.z);float hit=step(w.x,s)*step(s,w.y)*(1.-smoothstep(R*.8,R,off));float q=clamp((v*255.-20.)/150.,0.,1.);c.rgb=mix(c.rgb,mix(vec3(1.,.42,.70),vec3(.74,0.,.36),q),hit);al=mix(al,max(al,.93*e*t.w),hit);}
-      gl_FragColor=vec4(c.rgb*al,al);}`));
+      float sh=smoothstep(.05,.2,texture2D(A,qa+vec2(-2.4,-2.4)/S).r)*.36*t.w;c.rgb+=vec3(.22,.22,.16)*pow(clamp((v*255.-20.)/235.,0.,1.),2.5);gl_FragColor=vec4(c.rgb*al,al+(1.-al)*sh);}`));
   g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); g.useProgram(p);
   const N = 2, X = (FX - 1) * N, Y = (FY - 1) * N, pos = [], idx = []; for (let j = 0; j <= Y; j++) for (let i = 0; i <= X; i++) pos.push(i / X, j / Y); for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) { const q = j * (X + 1) + i; idx.push(q, q + 1, q + X + 1, q + 1, q + X + 2, q + X + 1); }
   const vb = g.createBuffer(), fb = g.createBuffer(), ib = g.createBuffer(), a = g.getAttribLocation(p, "a"), f = g.getAttribLocation(p, "f"), U = n => g.getUniformLocation(p, n);
@@ -269,6 +277,7 @@ function drawHd(when) {
   const ts = hdTimes(), last = ts.at(-1); if (when < ts[0] - 6 * MIN || when > last + 135 * MIN) return false; let a, b;
   if (when >= last) a = b = last; else { b = ts.find(x => x >= when) ?? last; a = ts[Math.max(0, ts.indexOf(b) - 1)]; if (when <= ts[0]) a = b = ts[0]; }
   const f = flowFor(Math.min(when, last)), at = Math.max(when, ts[0]), ahead = Math.max(0, at - last) / MIN, gap = (b - a) / MIN, part = gap ? (at - a) / (b - a) : 0, mark = on.hit && aimAt(), H4 = mark ? [mark.x, mark.y, mark.fx, mark.fy] : [0, 0, 1, 1], W4 = [Math.max(0, (now - when) / MIN), (now - when) / MIN + 120, (when - last) / MIN, mark ? 1 : 0];
+  cur = { A: HD.frames.get(a).lev, B: HD.frames.get(b).lev, f, back: ahead || part * gap, fore: (1 - part) * gap, part: ahead ? 0 : part };
   if (!GL) return drawCpu(HD.frames.get(a).lev, HD.frames.get(b).lev, f, ahead || part * gap, (1 - part) * gap, ahead ? 0 : part, 1 - 0.3 * clamp(ahead / 120, 0, 1), H4, W4);
   const { g } = GL;
   for (const [unit, x] of [[0, a], [1, b]]) { const q = HD.frames.get(x); g.activeTexture(g.TEXTURE0 + unit); if (q.tex) g.bindTexture(g.TEXTURE_2D, q.tex); else q.tex = GL.tex(unit, RW, RH, g.LUMINANCE, q.lev); }
@@ -303,7 +312,7 @@ let series = [], seriesRun = 0;
 const leaves = (o, out = []) => { for (const [k, v] of Object.entries(o ?? {})) if (v && typeof v === "object") leaves(v, out); else if (/^\d{4}-\d\d-\d\dT/.test(k)) out.push({ at: Date.parse(k), mm: Math.max(0, parseFloat(v) || 0) }); return out; };
 async function ask(src, a, b) { const mx = (pick.x / 64000) * ROUND, my = (0.5 - (pick.y + 20000) / 64000) * ROUND, d = 750, r = await fetch(`${src.url}&REQUEST=GetFeatureInfo&LAYERS=${src.layer}&QUERY_LAYERS=${src.layer}&CRS=EPSG:3857&BBOX=${[mx - d, my - d, mx + d, my + d].map(Math.round)}&WIDTH=3&HEIGHT=3&I=1&J=1&INFO_FORMAT=application/json&TIME=${iso(a)}/${iso(b)}`); if (!r.ok) throw new Error("HTTP " + r.status); return leaves(await r.json()); }
 async function loadSeries() {
-  const run = ++seriesRun, last = five(now); series = []; if (demo) return; if (HD.on) { series = hdPoint(pick.x, pick.y); findHit(); strip(); summary(); dirty = true; return; }
+  const run = ++seriesRun, last = five(now); series = []; if (demo) return; if (HD.on) { series = hdPoint(pick.x, pick.y); findHit(); strip(); summary(); renderChips(); dirty = true; return; }
   const quarter = fetch(`https://api.open-meteo.com/v1/forecast?latitude=${toLat(pick.y).toFixed(3)}&longitude=${toLon(pick.x).toFixed(3)}&minutely_15=precipitation&past_minutely_15=10&forecast_minutely_15=12&timeformat=unixtime`).then(r => r.json()).then(d => d.minutely_15.time.map((s, i) => ({ at: s * 1000 - 7.5 * MIN, mm: (d.minutely_15.precipitation[i] ?? 0) * 4 }))).catch(() => []);
   const [q, a, b] = await Promise.all([quarter, seen.size ? ask(SEEN, last - 120 * MIN, Math.max(...seen.keys())).catch(() => []) : [], ahead.size || seen.size ? ask(NEXT, last, last + 105 * MIN).catch(() => []) : []]);
   if (run !== seriesRun) return; const end = a.length ? Math.max(...a.map(p => p.at)) : 0, far = b.length ? Math.max(...b.map(p => p.at)) : 0;
@@ -344,6 +353,16 @@ function paint(name, when, m) {
 }
 
 // --- Kaart ---
+// ---- Satelliet en bliksem vanuit de ruimte (EUMETSAT Meteosat-12) ----
+const BOX3857 = [FULL.x / 64000 * ROUND, (0.5 - (FULL.y + FULL.h + 20000) / 64000) * ROUND, (FULL.x + FULL.w) / 64000 * ROUND, (0.5 - (FULL.y + 20000) / 64000) * ROUND].map(Math.round);
+const EUM = "https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap&styles=&crs=EPSG:3857&bbox=" + BOX3857;
+const sat = new Map(); let satShown = false, darkMap = false;
+function satLoad(at) { let q = sat.get(at); if (q) return q; q = { ok: false }; sat.set(at, q); const im = new Image(); im.onload = () => { q.ok = true; q.im = im; dirty = true; }; im.onerror = () => { q.bad = true; }; im.src = EUM + "&layers=mtg_fd:rgb_geocolour&format=image/jpeg&width=900&height=979" + (at ? "&time=" + iso(at) : ""); if (sat.size > 20) for (const k of sat.keys()) { if (k && sat.size > 16) sat.delete(k); } return q; }
+function satAt(when) { const ten = 10 * MIN, at = Math.floor(Math.min(when, Date.now() - 20 * MIN) / ten) * ten, q = satLoad(at); if (q.ok) return q.im; let best = null, gap = 1e15; for (const [k, v] of sat) if (v.ok && k && Math.abs(k - at) < gap) { gap = Math.abs(k - at); best = v.im; } const newest = satLoad(0); return best ?? (newest.ok ? newest.im : null); }
+const satOn = () => on.cloud && mode === "radar" && !demo;
+function drawSat(g) { satShown = false; if (satOn()) { const im = satAt(t); if (im) { g.drawImage(im, FULL.x, FULL.y, FULL.w, FULL.h); satShown = true; } } darkMap = night || satShown; document.documentElement.toggleAttribute("data-dm", darkMap); }
+function satWarm() { satLoad(0); const ten = 10 * MIN, last = Math.floor((Date.now() - 20 * MIN) / ten) * ten; for (let k = 0; k < 13; k++) setTimeout(() => satOn() && satLoad(last - k * ten), 400 + k * 350); }
+
 const base = $("base").getContext("2d"), windG = $("wind").getContext("2d"), top_ = $("top").getContext("2d"), NL = new Path2D(GEO.nl), NEAR = GEO.near.map(s => new Path2D(s)), LAKE = new Path2D(GEO.lake), RIVER = new Path2D(GEO.river), PROV = new Path2D(GEO.prov);
 const sx = x => (x - view.cx) * view.s + W / 2, sy = y => (y - view.cy) * view.s + H / 2, ux = px => (px - W / 2) / view.s + view.cx, uy = py => (py - H / 2) / view.s + view.cy;
 const low = () => Math.max(W / FULL.w, H / FULL.h), TOP = 24;
@@ -351,59 +370,109 @@ const low = () => Math.max(W / FULL.w, H / FULL.h), TOP = 24;
 const tiles = new Map(); let lightness = 0;
 const tileOf = (z, x, y, load) => { const id = z + "/" + x + "/" + y; let k = tiles.get(id); if (!k && load) { k = { ok: false }; tiles.set(id, k); const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 256; const q = c.getContext("2d"); q.fillStyle = "#fff"; q.globalCompositeOperation = "copy"; q.drawImage(im, 0, 0); q.globalCompositeOperation = "difference"; q.fillStyle = "#fff"; q.fillRect(0, 0, 256, 256); q.globalCompositeOperation = "screen"; q.fillStyle = "#14262e"; q.fillRect(0, 0, 256, 256); q.globalCompositeOperation = "destination-in"; q.drawImage(im, 0, 0); k.dark = c; k.ok = true; dirty = true; }; k.im = im; im.src = `https://service.pdok.nl/kadaster/brt-achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/${String(z).padStart(2, "0")}/${x}/${y}.png`; if (tiles.size > 260) for (const old of [...tiles.keys()].slice(0, 60)) tiles.delete(old); } else if (k && load) { tiles.delete(id); tiles.set(id, k); } return k; };
 function drawTiles(g) {
-  const fade = clamp((view.s - 0.72) / 0.5, 0, 1); if (!fade) { lightness = 0; return; }
+  const fade = satShown ? clamp((view.s - 1.7) / 1.4, 0, 0.84) : clamp((view.s - 0.72) / 0.5, 0, 1); if (!fade) { lightness = 0; return; }
   const z = clamp(Math.round(Math.log2(view.s * 1000 / 256) + 6 + (dpr > 1.4 ? 0.6 : 0)), 7, 14), n = 2 ** (z - 6), size = 1000 / n, v = viewBox(), at = (u, o) => Math.floor((u / 1000 + o) * n), x0 = at(Math.max(v.x, 480), 32), x1 = at(Math.min(v.x + v.w, 1300), 32), y0 = at(Math.max(v.y, 560), 20), y1 = at(Math.min(v.y + v.h, 1540), 20);
   let all = 0, ok = 0; g.globalAlpha = fade;
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const wx = x * size - 32000, wy = y * size - 20000, k = tileOf(z, x, y, true); all++; if (k.ok) { ok++; g.drawImage(night ? k.dark : k.im, wx, wy, size * 1.002, size * 1.002); continue; }
-    for (let up = 1; up < 5 && z - up >= 7; up++) { const m = 2 ** up, q = tileOf(z - up, Math.floor(x / m), Math.floor(y / m), false); if (q?.ok) { ok++; const w = 256 / m; g.drawImage(night ? q.dark : q.im, (x % m) * w, (y % m) * w, w, w, wx, wy, size, size); break; } } }
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const wx = x * size - 32000, wy = y * size - 20000, k = tileOf(z, x, y, true); all++; if (k.ok) { ok++; g.drawImage(darkMap ? k.dark : k.im, wx, wy, size * 1.002, size * 1.002); continue; }
+    for (let up = 1; up < 5 && z - up >= 7; up++) { const m = 2 ** up, q = tileOf(z - up, Math.floor(x / m), Math.floor(y / m), false); if (q?.ok) { ok++; const w = 256 / m; g.drawImage(darkMap ? q.dark : q.im, (x % m) * w, (y % m) * w, w, w, wx, wy, size, size); break; } } }
   g.globalAlpha = 1; lightness = all ? fade * ok / all : 0;
 }
 function fence() { view.s = clamp(view.s, low(), TOP); const hw = W / 2 / view.s, hh = H / 2 / view.s; view.cx = clamp(view.cx, FULL.x + hw, FULL.x + FULL.w - hw); view.cy = clamp(view.cy, FULL.y + hh, FULL.y + FULL.h - hh); dirty = true; clearWind(); wantFine(); }
-function size() { const first = !W; W = $("map").clientWidth; H = $("map").clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); for (const c of [$("base"), $("wind"), $("top")]) { c.width = W * dpr; c.height = H * dpr; } if (first) view.s = Math.min(W / 760, (H - 60) / 960); fence(); }
+function size() { const first = !W; W = $("map").clientWidth; H = $("map").clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); for (const c of [$("base"), $("wind"), $("top")]) { c.width = W * dpr; c.height = H * dpr; } if (first) { view.s = Math.min(W / 760, (H - 60) / 960); fence(); if (linked) { view.cx = pick.x; view.cy = pick.y; view.s = Math.max(view.s, 0.75); fence(); } const to = { ...view }; view.s = low(); view.cx = FULL.x + FULL.w / 2; view.cy = FULL.y + FULL.h / 2; hold_(); setTimeout(() => flyTo(to.cx, to.cy, to.s, 2600), 500); } else fence(); }
 const world = g => g.setTransform(view.s * dpr, 0, 0, view.s * dpr, (W / 2 - view.cx * view.s) * dpr, (H / 2 - view.cy * view.s) * dpr);
 const measured = () => { const l = radar.at(-1); if (demo || !l || t > l.at + 5 * MIN || t < radar[0].at - 6 * MIN) return null; const f = radar.reduce((a, b) => Math.abs(b.at - t) < Math.abs(a.at - t) ? b : a); return f.img?.every(p => p.im.ok) ? f : null; };
 
 function drawBase() {
   const g = base; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = skin.sea; g.fillRect(0, 0, W * dpr, H * dpr); world(g);
-  g.fillStyle = skin.near; NEAR.forEach(p => g.fill(p)); g.fillStyle = skin.nl; g.fill(NL); g.fillStyle = skin.sea; g.fill(LAKE); g.lineJoin = g.lineCap = "round"; g.lineWidth = 0.9 / view.s; g.strokeStyle = skin.prov; g.stroke(PROV); g.lineWidth = 1.7 / view.s; g.strokeStyle = skin.river; g.stroke(RIVER); drawTiles(g);
+  g.fillStyle = skin.near; NEAR.forEach(p => g.fill(p)); g.fillStyle = skin.nl; g.fill(NL); g.fillStyle = skin.sea; g.fill(LAKE); g.lineJoin = g.lineCap = "round"; drawSat(g); g.lineWidth = 0.9 / view.s; g.strokeStyle = satShown ? "#ffffff38" : skin.prov; g.stroke(PROV); if (!satShown) { g.lineWidth = 1.7 / view.s; g.strokeStyle = skin.river; g.stroke(RIVER); } drawTiles(g);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   if (model) {
     const m = active(), lay = name => g.drawImage(paint(name, t, m), m.box.x, m.box.y, m.box.w, m.box.h);
-    if (on.temp && !fake) { g.globalAlpha = 1 - 0.35 * lightness; lay("temp"); g.globalAlpha = 1; } if (on.cloud && !fake) lay("cloud");
+    if (on.temp && !fake) { g.globalAlpha = 1 - 0.35 * lightness; lay("temp"); g.globalAlpha = 1; } if (on.cloud && !fake && mode !== "radar") lay("cloud");
     if (on.rain) { const k = knmi(t), f = k ? null : measured(); g.globalAlpha = 0.93;
       if (k?.hd) { g.globalAlpha = 1; drawHd(t); } else if (k) { g.imageSmoothingEnabled = view.s < 1.6; g.drawImage(k.im, AREA.x, AREA.y, AREA.w, AREA.h); g.imageSmoothingEnabled = true; } else if (f) f.img.forEach(({ im, i, j }) => g.drawImage(im, i * 1000, j * 1000, 1000, 1000)); else if (!fake) lay("rain"); g.globalAlpha = 1; }
   }
-  g.lineJoin = "round"; g.lineWidth = 1 / view.s; g.strokeStyle = skin.edge + "90"; NEAR.forEach(p => g.stroke(p)); g.globalAlpha = 1 - lightness; g.lineWidth = 1.6 / view.s; g.strokeStyle = skin.edge; g.stroke(NL); g.lineWidth = 1 / view.s; g.strokeStyle = skin.edge; g.stroke(LAKE); g.globalAlpha = 1;
+  g.lineJoin = "round"; g.lineWidth = 1 / view.s; g.strokeStyle = satShown ? "#ffffff66" : skin.edge + "90"; NEAR.forEach(p => g.stroke(p)); g.globalAlpha = 1 - lightness; g.lineWidth = (satShown ? 1.2 : 1.6) / view.s; g.strokeStyle = satShown ? "#ffffffb0" : skin.edge; g.stroke(NL); g.lineWidth = 1 / view.s; g.stroke(LAKE); g.globalAlpha = 1;
 }
 const BOLT = new Path2D("M2-14-9 3h7l-3 12L9-4H2z");
 function drawTop(ms) {
-  const g = top_; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  const A = model && active(); if (model && on.bolt && !fake) A.points.forEach((p, i) => { const s = storm(A, i, t); if (!s) return; const x = sx(p.x), y = sy(p.y); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) return;
+  const g = top_; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); drawDrops(g); drawLi(g, ms);
+  const A = model && active(); if (model && on.bolt && !fake && (mode !== "radar" || t > now + 10 * MIN)) A.points.forEach((p, i) => { const s = storm(A, i, t); if (!s) return; const x = sx(p.x), y = sy(p.y); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) return;
     const flash = calm ? 0.4 : s === 2 ? Math.max(0, Math.sin(ms / 170 + i * 2.4) * Math.sin(ms / 610 + i * 1.7)) ** 3 : 0, r = clamp(A.box.w / GX * view.s * 0.6, 26, 120);
     const glow = g.createRadialGradient(x, y, 0, x, y, r); glow.addColorStop(0, `rgba(190,150,255,${(s === 2 ? 0.32 : 0.16) + flash * 0.6})`); glow.addColorStop(1, "rgba(190,150,255,0)"); g.fillStyle = glow; g.fillRect(x - r, y - r, 2 * r, 2 * r);
     g.save(); g.translate(x, y); g.lineWidth = 3; g.strokeStyle = "#2a1650"; g.stroke(BOLT); g.fillStyle = s === 2 ? "#ffe45c" : "#d9c8ff"; g.fill(BOLT); g.restore(); });
-  const zoom = view.s / low(), rank = zoom > 2.6 ? 3 : zoom > 1.6 || W > 700 ? 2 : 1, boxes = [[W - 64, H - 216, W, H]], px = sx(pick.x), py = sy(pick.y), quiet = lightness > 0.6 && !on.temp;   // op de detailkaart staan de namen al
+  const zoom = view.s / low(), rank = zoom > 2.6 ? 3 : zoom > 1.6 || W > 700 ? 2 : 1, boxes = [[W - 64, H - 216, W, H], [0, 0, 190, 150]], px = sx(pick.x), py = sy(pick.y), quiet = lightness > 0.6 && !on.temp;   // op de detailkaart staan de namen al
   g.textBaseline = "middle"; g.lineJoin = "round";
   const label = c => { const x = sx(c.x), y = sy(c.y); if (x < 0 || y < 70 || x > W || y > H) return; const here = c.name === pick.name; if (quiet && !here) return;
     const text = c.name + (on.temp && model && !fake ? " " + Math.round(value("temp", c.x, c.y, t)) + "°" : ""), small = c.pop < 60000; g.font = (here ? "700 14px" : small ? "500 13px" : "600 14px") + " Barlow, sans-serif"; const w = g.measureText(text).width, left = x + 10 + w > W - 6, gap = here ? 12 : 9, tx = left ? x - gap - w : x + gap, b = [tx - 4, y - 11, tx + w + 4, y + 11];
     if (boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return; boxes.push(b);
-    g.lineWidth = 3.5; g.strokeStyle = night ? "#0a1a22d8" : "#fffffff0"; g.strokeText(text, tx, y); g.fillStyle = night ? "#fff" : "#172a2c"; g.fillText(text, tx, y); if (!here) { g.beginPath(); g.arc(x, y, small ? 2 : 3, 0, 7); g.lineWidth = 2; g.stroke(); g.fill(); } };
+    g.lineWidth = 3.5; g.strokeStyle = darkMap ? "#0a1a22d8" : "#fffffff0"; g.strokeText(text, tx, y); g.fillStyle = darkMap ? "#fff" : "#172a2c"; g.fillText(text, tx, y); if (!here) { g.beginPath(); g.arc(x, y, small ? 2 : 3, 0, 7); g.lineWidth = 2; g.stroke(); g.fill(); } };
   label(pick); for (const c of CITIES) if (c.rank <= rank && c.name !== pick.name) label(c);
   if (view.s > 0.85) { const least = 60000 / (view.s / 0.85) ** 2.2; for (const c of PLACES) { if (c.pop < least || boxes.length > 70) break; if (c.name !== pick.name) label(c); } }
   const A2 = on.hit && on.rain && mode === "radar" && HD.on && !demo && aimAt(), lead = A2 ? (now - A2.last) / MIN : 0, gone = (t - now) / MIN;
   if (A2 && gone < 118) { const cell = AREA.w / RW, nx = -A2.fy / A2.speed, ny = A2.fx / A2.speed, s0 = Math.max(0, -gone), s1 = 120 - gone, side = (s, k) => { const R = spread(A2, s + gone + lead) * k; return [sx(pick.x + (nx * R - A2.fx * s) * cell), sy(pick.y + (ny * R - A2.fy * s) * cell)]; };
-    g.save(); g.setLineDash([5, 6]); g.lineWidth = 1.6; g.strokeStyle = night ? "#ff8cc4b0" : "#c4126ea0"; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(...side(s0, k)); g.lineTo(...side(s1, k)); g.stroke(); } g.restore();
+    g.save(); g.setLineDash([5, 6]); g.lineWidth = 1.6; g.strokeStyle = darkMap ? "#ff8cc4c8" : "#c4126ea0"; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(...side(s0, k)); g.lineTo(...side(s1, k)); g.stroke(); } g.restore();
     if (hit && hit.at > t) { const [x, y] = side((hit.at - t) / MIN, 0), text = clock(five(hit.at + 2.5 * MIN)) + "  " + Math.round(hit.p * 20) * 5 + "%"; g.font = "700 14px Barlow, sans-serif"; const w = g.measureText(text).width + 18, bx = clamp(x - w / 2, 6, W - w - 6), by = clamp(y - 38, 74, H - 34); if (x > -30 && y > 40 && x < W + 30 && y < H + 30) { g.fillStyle = "#c4126e"; g.beginPath(); g.roundRect ? g.roundRect(bx, by, w, 26, 13) : g.rect(bx, by, w, 26); g.fill(); g.fillStyle = "#fff"; g.fillText(text, bx + 9, by + 14); } } }
   g.beginPath(); g.arc(px, py, 7, 0, 7); g.fillStyle = "#d5382a"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#fff"; g.stroke();
+}
+const LI = { frames: new Map(), read: undefined, near: null, n: 0 }, KM = ROUND / 64000 * Math.cos(52.2 * Math.PI / 180) / 1000;   // km per kaarteenheid
+const liUrl = at => EUM + "&layers=mtg_fd:li_afa&format=image/png&transparent=true&width=400&height=435&time=" + iso(at);
+function liLoad(at) {
+  if (LI.frames.has(at)) return; const q = { at, im: null, cl: null }; LI.frames.set(at, q); if (LI.frames.size > 40) LI.frames.delete(LI.frames.keys().next().value);
+  const get = cors => { const im = new Image(); if (cors) im.crossOrigin = "anonymous"; im.onload = () => { q.im = im; if (cors) try { const c = document.createElement("canvas"); c.width = 400; c.height = 435; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, 400, 435); const d = g.getImageData(0, 0, 400, 435).data, cells = new Map();
+        for (let y = 0; y < 435; y++) for (let x = 0; x < 400; x++) if (d[(y * 400 + x) * 4 + 3] > 60) { const wx = FULL.x + (x + 0.5) / 400 * FULL.w, wy = FULL.y + (y + 0.5) / 435 * FULL.h, id = Math.floor(wx / 60) + "," + Math.floor(wy / 60), c = cells.get(id) ?? { id, x: 0, y: 0, n: 0 }; c.x += wx; c.y += wy; c.n++; cells.set(id, c); }
+        q.cl = [...cells.values()].map(c => ({ id: c.id, x: c.x / c.n, y: c.y / c.n, n: c.n })); LI.read = true; } catch { LI.read = false; } else if (LI.read === undefined) LI.read = false; liSum(); dirty = true; };
+    im.onerror = () => { if (cors && LI.read !== true) get(false); }; im.src = liUrl(at) + (cors ? "" : "&_=1"); };
+  get(LI.read !== false);
+}
+function liWarm() { const last = five(Date.now()); for (let k = 1; k <= 5; k++) liLoad(last - k * 5 * MIN); }
+function liSum() {
+  const a = Date.now(), ids = new Set(); let best = null; for (const q of LI.frames.values()) if (q.cl && a - q.at < 26 * MIN) for (const c of q.cl) { ids.add(c.id); const km = Math.hypot(c.x - pick.x, c.y - pick.y) * KM; if (!best || km < best.km) best = { km, dir: ["N", "NO", "O", "ZO", "Z", "ZW", "W", "NW"][Math.round((Math.atan2(c.x - pick.x, pick.y - c.y) * 180 / Math.PI + 360) % 360 / 45) % 8] }; }
+  const n = ids.size; LI.near = best; LI.n = n; const el = $("listat"); if (el) el.textContent = LI.read === false ? "Bliksem: te zien als beeld, zonder afstand." : LI.read ? (n ? "Bliksem: flitsen gemeten op " + n + (n === 1 ? " plek" : " plekken") + " in de laatste 20 minuten." : "Bliksem: geen flitsen gemeten in de laatste 20 minuten.") : ""; renderChips();
+}
+function drawLi(g, ms) {
+  if (!on.bolt || mode !== "radar" || demo) return; if (t < Date.now() - 4 * MIN) for (let k = 0; k < 3; k++) liLoad(five(t) - k * 5 * MIN);
+  for (const q of LI.frames.values()) { const age = (t - q.at) / MIN; if (!q.im || age < -1 || age > 21) continue; const fade = 1 - Math.max(0, age - 5) / 16;
+    g.globalAlpha = 0.75 * fade; g.drawImage(q.im, sx(FULL.x), sy(FULL.y), FULL.w * view.s, FULL.h * view.s);
+    if (q.cl) q.cl.forEach((c, i) => { const x = sx(c.x), y = sy(c.y); if (x < -60 || y < -60 || x > W + 60 || y > H + 60) return; const flick = calm ? 0.5 : Math.max(0, Math.sin(ms / 130 + i * 2.1 + q.at % 7) * Math.sin(ms / 470 + i)) ** 2, r = clamp(14 * view.s + 16, 18, 70) * (1 + 0.5 * flick), glow = g.createRadialGradient(x, y, 0, x, y, r);
+      g.globalAlpha = fade; glow.addColorStop(0, `rgba(255,250,200,${0.5 + 0.5 * flick})`); glow.addColorStop(0.35, `rgba(255,214,70,${0.22 + 0.3 * flick})`); glow.addColorStop(1, "rgba(255,214,70,0)"); g.fillStyle = glow; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+      if (age < 11) { g.save(); g.translate(x, y); g.scale(0.8, 0.8); g.lineWidth = 3; g.strokeStyle = "#2a1650"; g.stroke(BOLT); g.fillStyle = "#ffe45c"; g.fill(BOLT); g.restore(); } }); }
+  g.globalAlpha = 1;
+}
+// ---- Regenstreepjes waar het regent ----
+let cur = null, frameDt = 16;
+const takeL = (L, x, y) => { x -= 0.5; y -= 0.5; const i = Math.floor(x), j = Math.floor(y); if (i < 0 || j < 0 || i >= RW - 1 || j >= RH - 1) return 0; const a = x - i, b = y - j, k = j * RW + i; return (L[k] * (1 - a) + L[k + 1] * a) * (1 - b) + (L[k + RW] * (1 - a) + L[k + RW + 1] * a) * b; };
+function levAt(u, v) { if (!cur || u < 0 || v < 0 || u > 1 || v > 1) return 0; const [fx, fy] = flowAt(cur.f, u, v), x = u * RW, y = v * RH; let l = takeL(cur.A, x - fx * cur.back, y - fy * cur.back); if (cur.part) l += (takeL(cur.B, x + fx * cur.fore, y + fy * cur.fore) - l) * cur.part; return l; }
+const drops = Array.from({ length: 260 }, () => ({ life: 0 }));
+function drawDrops(g) {
+  if (calm || !on.rain || mode !== "radar" || !cur || !knmi(t)?.hd) return; g.lineCap = "round"; g.lineWidth = 1.3; g.strokeStyle = darkMap ? "#eef6ff" : "#1d4f8c"; const n = Math.min(drops.length, Math.round(W * H / 1900));
+  for (let i = 0; i < n; i++) { const d = drops[i]; if (d.life <= 0) { const x = Math.random() * W, y = Math.random() * H, l = levAt((ux(x) - AREA.x) / AREA.w, (uy(y) - AREA.y) / AREA.h); if (l < 42 || Math.random() > (l - 25) / 120) continue; d.x = x; d.y = y; d.life = d.all = 240 + Math.random() * 280; d.k = clamp((l - 30) / 140, 0.2, 1); }
+    const p = 1 - d.life / d.all, len = 5 + 10 * d.k, x = d.x - p * 6, y = d.y + p * 18; g.globalAlpha = Math.sin(p * Math.PI) * (0.22 + 0.5 * d.k); g.beginPath(); g.moveTo(x, y); g.lineTo(x - len * 0.32, y + len); g.stroke(); d.life -= frameDt; }
+  g.globalAlpha = 1;
+}
+// ---- Camera ----
+let cam = null, tapAt = 0;
+const hold_ = () => { view.s = clamp(view.s, low(), TOP); const hw = W / 2 / view.s, hh = H / 2 / view.s; view.cx = clamp(view.cx, FULL.x + hw, FULL.x + FULL.w - hw); view.cy = clamp(view.cy, FULL.y + hh, FULL.y + FULL.h - hh); };
+function flyTo(cx, cy, s, ms = 900) { s = clamp(s, low(), TOP); if (calm) { view.cx = cx; view.cy = cy; view.s = s; return fence(); } cam = { a: { ...view }, b: { cx, cy, s }, t0: performance.now(), ms }; }
+function camStep(ms) { if (!cam) return; const k = clamp((ms - cam.t0) / cam.ms, 0, 1), e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; view.s = cam.a.s * (cam.b.s / cam.a.s) ** e; view.cx = mix(cam.a.cx, cam.b.cx, e); view.cy = mix(cam.a.cy, cam.b.cy, e); hold_(); dirty = true; if (k >= 1) { cam = null; fence(); } }
+// ---- Handige weetjes voor de gekozen plek ----
+let extra = null, extraKey = "";
+async function loadExtra() { const key = [pick.x, pick.y, Math.floor(Date.now() / HOUR)].join(); if (key === extraKey) return; extraKey = key; extra = null; try { const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${toLat(pick.y).toFixed(3)}&longitude=${toLon(pick.x).toFixed(3)}&hourly=wind_gusts_10m&daily=sunrise,sunset&forecast_hours=12&forecast_days=2&timezone=Europe%2FAmsterdam&timeformat=unixtime`); if (!r.ok) throw 0; const d = await r.json(); if (key !== extraKey) return; let top = 0, at = 0; d.hourly.time.forEach((s, i) => { const v = d.hourly.wind_gusts_10m[i] ?? 0; if (v > top) { top = v; at = s * 1000; } }); extra = { gust: top, gustAt: at, sun: [...d.daily.sunrise.map(s => [s * 1000, "Zon op"]), ...d.daily.sunset.map(s => [s * 1000, "Zon onder"])].sort((a, b) => a[0] - b[0]) }; } catch { extraKey = ""; } renderChips(); }
+function renderChips() {
+  const box = $("chips"); if (!box) return; box.textContent = ""; if (demo) return; const add = (text, cls) => { const s = document.createElement("span"); s.textContent = text; if (cls) s.className = cls; box.append(s); }, a = Date.now();
+  const next = series.filter(p => p.at > a - 3 * MIN && p.at <= a + 120 * MIN); if (next.length > 6 && next.some(p => p.mm >= 0.1)) { let best = null, run = null; for (const p of next) { if (p.mm < 0.1) { run ??= { from: p.at, to: p.at }; run.to = p.at; if (!best || run.to - run.from > best.to - best.from) best = run; } else run = null; }
+    if (best && best.to - best.from >= 20 * MIN) add(best.from - a < 6 * MIN ? "Nog " + Math.round((best.to - a) / MIN / 5) * 5 + " min droog" : "Droog venster " + clock(best.from) + (best.to >= next.at(-1).at ? " en later" : " tot " + clock(best.to + 5 * MIN))); }
+  if (LI.near && LI.near.km < 400) add("Bliksem op " + Math.round(LI.near.km) + " km " + LI.near.dir, LI.near.km < 40 ? "hot" : "bolt");
+  if (extra) { if (extra.gust >= 50) add("Windstoten " + Math.round(extra.gust / 5) * 5 + " km/u rond " + clock(extra.gustAt), extra.gust >= 75 ? "warn" : ""); const s = extra.sun.find(q => q[0] > a); if (s) add(s[1] + " " + clock(s[0])); }
 }
 // Wind: deeltjes die met het windveld meedrijven
 const bits = Array.from({ length: 420 }, () => ({ x: 0, y: 0, life: 0 }));
 function clearWind() { windG.setTransform(1, 0, 0, 1, 0, 0); windG.clearRect(0, 0, W * dpr, H * dpr); bits.forEach(b => b.life = 0); }
 function drawWind(dt) {
   if (!on.wind || !model || fake) return; const g = windG; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (calm) { g.clearRect(0, 0, W, H); const A = active(); g.strokeStyle = !night ? "#24404a" : "#fff"; g.lineWidth = 2; A.points.forEach((p, i) => { const h = frac(A, t)[0], u = A.u[h][i], v = A.v[h][i], s = Math.hypot(u, v) || 1, x = sx(p.x), y = sy(p.y), a = u / s * 11, b = v / s * 11; g.beginPath(); g.moveTo(x - a, y - b); g.lineTo(x + a, y + b); g.lineTo(x + a - (a + b) * 0.5, y + b - (b - a) * 0.5); g.stroke(); }); return; }
+  if (calm) { g.clearRect(0, 0, W, H); const A = active(); g.strokeStyle = !darkMap ? "#24404a" : "#fff"; g.lineWidth = 2; A.points.forEach((p, i) => { const h = frac(A, t)[0], u = A.u[h][i], v = A.v[h][i], s = Math.hypot(u, v) || 1, x = sx(p.x), y = sy(p.y), a = u / s * 11, b = v / s * 11; g.beginPath(); g.moveTo(x - a, y - b); g.lineTo(x + a, y + b); g.lineTo(x + a - (a + b) * 0.5, y + b - (b - a) * 0.5); g.stroke(); }); return; }
   g.globalCompositeOperation = "destination-out"; g.fillStyle = `rgba(0,0,0,${clamp(dt / 260, 0.03, 0.3)})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "source-over";
-  const A = active(), [h, f] = frac(A, t), U = A.u, V = A.v, n = Math.min(bits.length, Math.round(W * H / 900)); g.lineWidth = 1.6; g.lineCap = "round"; g.strokeStyle = !night ? "#1f3b45c8" : "#ffffffc0"; g.beginPath();
+  const A = active(), [h, f] = frac(A, t), U = A.u, V = A.v, n = Math.min(bits.length, Math.round(W * H / 900)); g.lineWidth = 1.6; g.lineCap = "round"; g.strokeStyle = !darkMap ? "#1f3b45c8" : "#ffffffc0"; g.beginPath();
   for (let i = 0; i < n; i++) { const b = bits[i]; if (b.life <= 0) { b.x = Math.random() * W; b.y = Math.random() * H; b.life = 500 + Math.random() * 1800; }
     const c = cellOf(A.box, ux(b.x), uy(b.y)), u = mix(lerp(U[h], c), lerp(U[h + 1], c), f), v = mix(lerp(V[h], c), lerp(V[h + 1], c), f), k = dt * 0.0019, nx = b.x + u * k, ny = b.y + v * k; g.moveTo(b.x, b.y); g.lineTo(nx, ny); b.x = nx; b.y = ny; b.life -= dt; if (nx < 0 || ny < 0 || nx > W || ny > H) b.life = 0; }
   g.stroke();
@@ -418,7 +487,7 @@ function panel() {
   $("tonow").hidden = playing || Math.abs(t - Date.now()) < 8 * MIN || !$("week").hidden || demo;
   if (!model) return; const round = five(t + 2.5 * MIN), k = knmi(t), key = [round, pick.x, pick.y, k?.kind, !!measured(), demo, series.length].join(); if (key === shown) return; shown = key;
   const mm = rainAt(t), u = value("u", pick.x, pick.y, t), v = value("v", pick.x, pick.y, t), speed = Math.hypot(u, v), dir = (Math.atan2(-u, v) * 180 / Math.PI + 360) % 360, s = stormAt(pick.x, pick.y, t);
-  $("place").textContent = pick.name; $("when").innerHTML = fmt(round, { weekday: "short" }) + " " + clock(round) + "<small>" + (demo ? "geen verbinding" : k ? k.kind === "doorgerekend" ? "verwacht, berekend" : k.kind + ", KNMI" : measured() ? "gemeten, RainViewer" : t < now ? "berekend" : "verwachting") + "</small>"; $("t").setAttribute("aria-valuetext", clock(round));
+  $("place").textContent = pick.name; $("when").innerHTML = clock(round) + "<small>" + fmt(round, { weekday: "long" }) + " · " + (demo ? "geen verbinding" : k ? k.kind === "doorgerekend" ? "verwacht, berekend" : k.kind + ", KNMI" : measured() ? "gemeten, RainViewer" : t < now ? "berekend" : "verwachting") + "</small>"; $("t").setAttribute("aria-valuetext", clock(round));
   $("facts").innerHTML = [["Temp.", Math.round(value("temp", pick.x, pick.y, t)) + "°C"], [mm < 0.1 ? "Regen" : "mm/uur", mm < 0.1 ? "droog" : mm.toFixed(1).replace(".", ",")], ["Wind", ["N", "NO", "O", "ZO", "Z", "ZW", "W", "NW"][Math.round(dir / 45) % 8] + " " + bft(speed)], ["Bewolkt", Math.round(value("cloud", pick.x, pick.y, t)) + "%"], ["Onweer", s === 2 ? "ja" : s ? "kans" : "nee", s]].map(([k, val, hot], i) => fake && (demo || i !== 1) ? [k, "–"] : [k, val, hot]).map(([k, val, hot]) => `<div><dt>${k}</dt><dd${hot ? ' class="hot"' : ""}>${val}</dd></div>`).join("");
 }
 function strip() {
@@ -430,7 +499,7 @@ function summary() {
   const heavy = mm => mm >= 7 ? "zware buien" : mm >= 2.5 ? "stevige regen" : mm >= 0.7 ? "regen" : "lichte regen", i = next.findIndex(wet), peak = list => heavy(Math.max(...list.map(p => p.mm)));
   if (HD.on && i !== 0 && i !== 1) {
     if (!hit) return void (el.textContent = "De komende 2 uur waarschijnlijk droog"); const c = five(hit.at + 2.5 * MIN), pct = Math.round(hit.p * 20) * 5, soon = hit.from - now < 6 * MIN, off = clamp(Math.round((hit.at - now) / MIN * 0.15 / 5) * 5, 5, 20), what = heavy(hit.mm), big = v => v[0].toUpperCase() + v.slice(1);
-    el.textContent = pct >= 60 ? big(what) + (soon ? " elk moment" : " rond " + clock(c)) : pct + "% kans op " + what + (soon ? " elk moment" : " rond " + clock(c)); info.append(document.createElement("i"), `Roze deel raakt ${pick.name === "Mijn locatie" ? "jou" : pick.name.replace(/^Bij /, "")} mogelijk. ` + (hit.km > 3 ? `Nu ${Math.round(hit.km)} km weg, uit ${hit.side}, ${Math.round(hit.kmh / 5) * 5} km/u.` : `Uit ${hit.side}, ${Math.round(hit.kmh / 5) * 5} km/u.`) + ` Marge ${off} min.`); return; }
+    const mins = Math.round((c - now) / MIN / 5) * 5, over = mins >= 60 ? ", over " + Math.floor(mins / 60) + " u" + (mins % 60 ? " " + mins % 60 : "") : mins >= 10 ? ", over " + mins + " min" : ""; el.textContent = (pct >= 60 ? big(what) : pct + "% kans op " + what) + (soon ? " elk moment" : " rond " + clock(c) + over); info.append(document.createElement("i"), `Roze deel raakt ${pick.name === "Mijn locatie" ? "jou" : pick.name.replace(/^Bij /, "")} mogelijk. ` + (hit.km > 3 ? `Nu ${Math.round(hit.km)} km weg, uit ${hit.side}, ${Math.round(hit.kmh / 5) * 5} km/u.` : `Uit ${hit.side}, ${Math.round(hit.kmh / 5) * 5} km/u.`) + ` Marge ${off} min.`); return; }
   if (i < 0) return void (el.textContent = "De komende " + (next.at(-1).at - a > 95 * MIN ? "2 uur" : "anderhalf uur") + " blijft het droog");
   if (i > 1) return void (el.textContent = "Droog tot " + clock(next[i].at) + ", daarna " + peak(next.slice(i, i + 6)));
   const j = next.findIndex((p, k) => k > i && !wet(p) && !(next[k + 1] && wet(next[k + 1]))); const now_ = peak(next.slice(i, i + 3)); el.textContent = now_[0].toUpperCase() + now_.slice(1) + (j > 0 ? ", droog rond " + clock(next[j].at) : ", voorlopig niet droog");
@@ -446,7 +515,7 @@ async function loadWeek() {
 }
 const favs = () => store.get("favorieten", []), starred = () => favs().some(f => f.name === pick.name);
 const showStar = () => $("star").setAttribute("aria-pressed", starred());
-function choose(p, move) { pick = { name: p.name, x: p.x, y: p.y }; store.set("plaats", pick); series = []; hit = null; shown = ""; showStar(); if (move) { view.s = Math.max(view.s, 0.9); view.cx = pick.x; view.cy = pick.y; fence(); } if (model) { strip(); loadSeries(); } if (!$("week").hidden) loadWeek(); dirty = true; }
+function choose(p, move) { pick = { name: p.name, x: p.x, y: p.y }; store.set("plaats", pick); series = []; hit = null; shown = ""; showStar(); if (move) flyTo(pick.x, pick.y, Math.max(view.s, 0.9), 1100); liSum(); loadExtra(); if (model) { strip(); loadSeries(); } if (!$("week").hidden) loadWeek(); dirty = true; }
 $("star").onclick = () => { store.set("favorieten", starred() ? favs().filter(f => f.name !== pick.name) : [...favs(), pick].slice(-12)); showStar(); say(starred() ? pick.name + " bewaard" : pick.name + " verwijderd"); };
 const plain = v => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); let listed = [];
 function find() { const q = plain($("q").value.trim()), all = [...CITIES, ...PLACES]; listed = q ? all.filter(c => plain(c.name).includes(q)).sort((a, b) => plain(b.name).startsWith(q) - plain(a.name).startsWith(q)).slice(0, 30) : favs(); const box = $("found"); box.textContent = ""; const head = document.createElement("p"); head.textContent = q ? (listed.length ? "Plaatsen" : "Niets gevonden") : listed.length ? "Bewaard" : "Tik op de ster naast een plaats om die hier te bewaren."; box.append(head); listed.forEach((c, i) => { const b = document.createElement("button"); b.type = "button"; b.dataset.i = i; b.textContent = c.name; box.append(b); }); }
@@ -454,12 +523,13 @@ $("pick").onclick = () => { $("q").value = ""; find(); $("places").showModal(); 
 $("found").onclick = e => { const i = e.target.dataset.i; if (i !== undefined) { choose(listed[i], true); $("places").close(); } }; $("places").onclick = e => { if (e.target === $("places")) $("places").close(); };
 $("gps").onclick = () => { if (!navigator.geolocation) return say("Locatie werkt hier niet"); say("Locatie zoeken"); navigator.geolocation.getCurrentPosition(g => { const x = toX(g.coords.longitude), y = toY(g.coords.latitude); if (x < FULL.x || y < FULL.y || x > FULL.x + FULL.w || y > FULL.y + FULL.h) return say("Je bent buiten deze kaart"); choose({ name: "Mijn locatie", x, y }, true); say("Dit is jouw plek"); }, () => say("Geen toegang tot je locatie"), { timeout: 12000, maximumAge: 300000 }); };
 $("tonow").onclick = () => { setPlay(false); t = clamp(Date.now(), start, end); dirty = true; };
+$("share").onclick = async () => { const mine = pick.name === "Mijn locatie", url = location.origin + location.pathname + "?p=" + toLat(pick.y).toFixed(mine ? 2 : 3) + "," + toLon(pick.x).toFixed(mine ? 2 : 3) + "," + encodeURIComponent(mine ? "Gedeelde plek" : pick.name); try { if (navigator.share) await navigator.share({ title: "Weerkaart " + pick.name, text: $("sum").textContent, url }); else { await navigator.clipboard.writeText(url); say("Link gekopieerd"); } } catch {} };
 const setPlay = v => { playing = v; $("play").innerHTML = v ? ICON.stop : ICON.play; $("play").setAttribute("aria-label", v ? "Pauzeren" : "Afspelen"); };
 $("play").onclick = () => { if (!playing && t >= end - 5 * MIN) t = start; setPlay(!playing); };
 $("t").oninput = e => { setPlay(false); t = start + e.target.value * MIN; dirty = true; };
 
 function span() { now = Date.now(); start = five(now) - 120 * MIN; end = start + (mode === "radar" ? 4 : 26) * HOUR; $("t").min = 0; $("t").max = (end - start) / MIN; t = clamp(t, start, end); document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === (!$("loop").hidden ? "knmi" : !$("week").hidden ? "week" : mode))); strip(); dirty = true; }
-$("mode").onclick = e => { const m = e.target.dataset.m, L = $("loop"); if (!m) return; L.hidden = m !== "knmi"; $("week").hidden = m !== "week"; $("zoom").hidden = $("layers").hidden = m === "week"; if (m === "week") { setPlay(false); loadWeek(); $("tonow").hidden = true; document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); return; } if (m === "knmi") { setPlay(false); L.firstElementChild.src = "https://cdn.knmi.nl/knmi/map/page/weer/actueel-weer/neerslagradar/WWWRADARLGT_loop.gif?" + five(Date.now()); document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); return; } mode = m; t = m === "radar" ? Date.now() - 120 * MIN : Date.now(); span(); };
+$("mode").onclick = e => { const m = e.target.dataset.m, L = $("loop"); if (!m) return; document.body.classList.toggle("wk", m === "week" || m === "knmi"); L.hidden = m !== "knmi"; $("week").hidden = m !== "week"; $("zoom").hidden = $("layers").hidden = m === "week"; if (m === "week") { setPlay(false); loadWeek(); $("tonow").hidden = true; document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); return; } if (m === "knmi") { setPlay(false); L.firstElementChild.src = "https://cdn.knmi.nl/knmi/map/page/weer/actueel-weer/neerslagradar/WWWRADARLGT_loop.gif?" + five(Date.now()); document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); return; } mode = m; t = m === "radar" ? Date.now() - 120 * MIN : Date.now(); span(); };
 $("again").onclick = () => { aheadAt = 0; load(true).then(() => { if (!demo && !calm) setPlay(true); }); };
 $("legend").firstElementChild.style.background = "linear-gradient(90deg," + SCALE.map(q => `rgb(${q[1]},${q[2]},${q[3]}) ${Math.round(Math.log10(q[0] / 0.1) / 3 * 100)}%`) + ")";
 
@@ -467,18 +537,18 @@ $("legend").firstElementChild.style.background = "linear-gradient(90deg," + SCAL
 const touch = new Map(); let moved = 0;
 const zoomAt = (x, y, k) => { const wx = ux(x), wy = uy(y); view.s = clamp(view.s * k, low(), TOP); view.cx = wx - (x - W / 2) / view.s; view.cy = wy - (y - H / 2) / view.s; fence(); };
 const spot = e => { const r = $("map").getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-$("map").addEventListener("pointerdown", e => { if (e.target.closest("button,nav,#week,#block")) return; $("map").setPointerCapture(e.pointerId); if (!touch.size) moved = 0; touch.set(e.pointerId, spot(e)); });
+$("map").addEventListener("pointerdown", e => { if (e.target.closest("button,nav,#week,#block")) return; cam = null; $("map").setPointerCapture(e.pointerId); if (!touch.size) moved = 0; touch.set(e.pointerId, spot(e)); });
 $("map").addEventListener("pointermove", e => { if (!touch.has(e.pointerId)) return; const [x, y] = spot(e), [ox, oy] = touch.get(e.pointerId), others = [...touch].filter(([id]) => id !== e.pointerId); moved += Math.hypot(x - ox, y - oy);
   if (others.length) { const [a, b] = others[0][1]; moved = 99; zoomAt((x + a) / 2, (y + b) / 2, Math.hypot(x - a, y - b) / (Math.hypot(ox - a, oy - b) || 1)); } else if (moved > 6) { view.cx -= (x - ox) / view.s; view.cy -= (y - oy) / view.s; fence(); } touch.set(e.pointerId, [x, y]); });
-$("map").addEventListener("pointerup", e => { if (touch.delete(e.pointerId) && moved <= 6 && !touch.size) { const [x, y] = spot(e), wx = ux(x), wy = uy(y), pool = view.s > 0.85 ? [...CITIES, ...PLACES] : CITIES, near = pool.map(c => [Math.hypot(c.x - wx, c.y - wy), c]).sort((a, b) => a[0] - b[0])[0], all = [...CITIES, ...PLACES].map(c => [Math.hypot(c.x - wx, c.y - wy), c.name]).sort((a, b) => a[0] - b[0])[0]; choose(near[0] * view.s < 24 ? near[1] : { name: "Bij " + all[1], x: wx, y: wy }); dirty = true; } });
+$("map").addEventListener("pointerup", e => { if (touch.delete(e.pointerId) && moved <= 6 && !touch.size) { const [x, y] = spot(e), wx = ux(x), wy = uy(y); if (performance.now() - tapAt < 330) { tapAt = 0; return flyTo(wx, wy, view.s * 1.9, 420); } tapAt = performance.now(); const pool = view.s > 0.85 ? [...CITIES, ...PLACES] : CITIES, near = pool.map(c => [Math.hypot(c.x - wx, c.y - wy), c]).sort((a, b) => a[0] - b[0])[0], all = [...CITIES, ...PLACES].map(c => [Math.hypot(c.x - wx, c.y - wy), c.name]).sort((a, b) => a[0] - b[0])[0]; choose(near[0] * view.s < 24 ? near[1] : { name: "Bij " + all[1], x: wx, y: wy }); dirty = true; } });
 $("map").addEventListener("pointercancel", e => touch.delete(e.pointerId));
 $("map").addEventListener("wheel", e => { e.preventDefault(); zoomAt(...spot(e), Math.exp(-e.deltaY * 0.0016)); }, { passive: false });
-$("zin").onclick = () => zoomAt(W / 2, H / 2, 1.5); $("zout").onclick = () => zoomAt(W / 2, H / 2, 1 / 1.5);
+const zoomBy = k => flyTo(cam?.b.cx ?? view.cx, cam?.b.cy ?? view.cy, (cam?.b.s ?? view.s) * k, 380); $("zin").onclick = () => zoomBy(1.6); $("zout").onclick = () => zoomBy(1 / 1.6);
 
 // --- Lus ---
 let last = 0, drawn = 0, hold = 0;
 function frame(ms) {
-  const dt = Math.min(60, ms - last || 16); last = ms;
+  const dt = Math.min(60, ms - last || 16); last = ms; frameDt = dt; camStep(ms);
   if (playing && model) { if (t >= end) { hold += dt; if (hold > 900) { hold = 0; t = start; } } else t = Math.min(end, t + dt / 1000 * (mode === "radar" ? 0.5 : 1.3) * HOUR); dirty = true; }
   if (dirty && ms - drawn > 30) { drawBase(); dirty = false; drawn = ms; panel(); }
   drawWind(dt); drawTop(ms); requestAnimationFrame(frame);
@@ -490,7 +560,7 @@ async function load(first) {
   if (!seenN) await loadRainviewer().catch(() => {});
   if (demo && radar.length) demo = false; $("block").hidden = !demo;
   $("note").textContent = demo ? "" : !seenN ? (radar.length ? "KNMI niet bereikbaar, nu RainViewer" : "Geen radarbeeld, wel verwachting") : !weather ? fake ? "Alleen radar, het weermodel reageert niet" : "Verversen lukte niet" : "";
-  span(); loadSeries(); wantFine(); showStar();
+  span(); loadSeries(); wantFine(); showStar(); if (!demo) { if (on.cloud) satWarm(); liWarm(); loadExtra(); }
 }
 applyLook(); $("theme").onclick = () => { look = { auto: "nacht", nacht: "dag", dag: "auto" }[look]; store.set("thema", look); applyLook(); say(look === "auto" ? "Dag of nacht: automatisch" : look === "nacht" ? "Nachtmodus" : "Dagmodus"); clearWind(); };
 new ResizeObserver(size).observe($("map")); setPlay(false); size(); requestAnimationFrame(frame); load(true).then(() => { if (!calm && !demo) setPlay(true); });
