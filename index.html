@@ -849,7 +849,7 @@ function drawBase3() {
 }
 const T3 = {};
 function init3() {
-  const g = $("gl3").getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true }); if (!g) return false;
+  const g = $("gl3").getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true }) || $("gl3").getContext("experimental-webgl"); if (!g) { T3.err = "geen WebGL"; return false; }
   const prog = (vs, fs) => { const p = g.createProgram(); for (const [type, src] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, "precision mediump float;" + fs]]) { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s)); g.attachShader(p, s); } g.bindAttribLocation(p, 0, "p"); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); const u = {}; return { p, u: n => u[n] ??= g.getUniformLocation(p, n) }; };
   const tex = () => { const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); return t; };
   try {
@@ -860,7 +860,7 @@ function init3() {
     T3.pr = prog(flat, "uniform sampler2D R,A,B,E;uniform vec4 NA,EA,OF;uniform vec4 K;uniform vec2 EO;varying vec2 uv;varying vec2 w;void main(){vec4 c=texture2D(R,uv);if(c.a<.04)discard;vec2 u=(w-NA.xy)/NA.zw;float h=0.;if(u.x>0.&&u.y>0.&&u.x<1.&&u.y<1.)h=mix(texture2D(A,u-OF.xy).r,texture2D(B,u-OF.zw).r,K.x)*25.5;if(h<.3){vec2 e=(w-EA.xy)/EA.zw-EO;h=texture2D(E,e).r*25.5;}h=max(h,1.2);if(K.y>h)discard;float sh=mix(.42,1.05,K.y/h)+(h-K.y<K.z?.16:0.);float low=1.-smoothstep(.5,1.1,K.y);vec3 col=mix(c.rgb*sh,vec3(.5,.66,.95)*c.a,low*.55);gl_FragColor=vec4(col,c.a)*K.w*mix(1.,.5,low);}");
     // wolken: een deken op de gemeten hoogte, gekleurd met het satellietbeeld
     T3.pc = prog("attribute vec4 p;uniform mat4 M;uniform vec4 F,EY;varying vec2 uv;varying float m;varying float hz;varying float dn;void main(){uv=(p.xy-F.xy)/F.zw;m=p.w;hz=p.z;dn=distance(vec3(p.x,-p.y,p.z),EY.xyz)/EY.w;gl_Position=M*vec4(p.x,-p.y,p.z,1.);}", "uniform sampler2D S;uniform vec3 Q;varying vec2 uv;varying float m;varying float hz;varying float dn;void main(){vec3 c=texture2D(S,uv).rgb;float l=dot(c,vec3(.3,.5,.2));float a=smoothstep(.25,.75,m)*Q.x*mix(.5,1.,smoothstep(.12,.6,l))*smoothstep(.4,.85,dn);vec3 col=mix(c,vec3(1.),.3)*mix(.78,1.1,clamp(hz/Q.z,0.,1.));gl_FragColor=vec4(col*a,a);}");
-  } catch (e) { console.warn(e); return false; }
+  } catch (e) { console.warn(e); T3.err = String(e.message ?? e).slice(0, 90); return false; }
   T3.quad = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, T3.quad); g.bufferData(g.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), g.STATIC_DRAW);
   T3.mesh = g.createBuffer(); T3.idx = g.createBuffer(); const ix = new Uint16Array((CNX - 1) * (CNY - 1) * 6); let n = 0; for (let j = 0; j < CNY - 1; j++) for (let i = 0; i < CNX - 1; i++) { const a = j * CNX + i; ix.set([a, a + 1, a + CNX, a + 1, a + CNX + 1, a + CNX], n); n += 6; } g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, T3.idx); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ix, g.STATIC_DRAW); T3.count = n;
   for (const k of ["ground", "rain", "sat", "zero", "white", "cth"]) T3[k] = tex();
@@ -902,7 +902,7 @@ function drawTop3() {
   for (const c of CITIES) if ((wideV ? c.name === "Amsterdam" : c.rank <= rank) && c.name !== pick.name) label(c); if (!wideV) for (const c of EUC) if (c.name !== pick.name) label(c);
 }
 function set3D(v) {
-  if (v && !g3 && !init3()) return say("3D lukt niet op dit toestel"); in3D = v; document.body.classList.toggle("d3", v); $("gl3").hidden = !v; $("d3bar").hidden = !v; $("d3b").textContent = v ? "2D" : "3D"; $("d3b").setAttribute("aria-label", v ? "Terug naar de vlakke kaart" : "Kaart in 3D"); clearWind(); size();
+  if (v && !g3 && !init3()) return say("3D lukt niet op dit toestel (" + (T3.err ?? "onbekend") + ")"); in3D = v; document.body.classList.toggle("d3", v); $("gl3").hidden = !v; $("d3bar").hidden = !v; $("d3b").textContent = v ? "2D" : "3D"; $("d3b").setAttribute("aria-label", v ? "Terug naar de vlakke kaart" : "Kaart in 3D"); clearWind(); size();
   if (v) { C3.tilt = 0; C3.bear = 0; anim3 = { k: "tilt", a: 0, b: 55, t0: performance.now(), ms: calm ? 1 : 1100 }; topsWarm(); cthAt(t); say("3D: hoogtes zijn 8 keer overdreven"); } else anim3 = null; dirty = true;
 }
 function step3(ms) { if (!anim3) return; const k = clamp((ms - anim3.t0) / anim3.ms, 0, 1), e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; C3[anim3.k] = anim3.a + (anim3.b - anim3.a) * e; if (k >= 1) { C3.bear = ((C3.bear % 360) + 360) % 360; anim3 = null; } $("spin").firstElementChild.style.transform = `rotate(${-C3.bear}deg)`; dirty = true; }
