@@ -1,15 +1,22 @@
-<!DOCTYPE html><meta charset="utf-8"><title>probe</title><pre id="o" style="white-space:pre-wrap;font:12px monospace">bezig</pre><script>
+<!DOCTYPE html><meta charset="utf-8"><title>probe</title><pre id="o" style="white-space:pre-wrap;font:11px monospace">bezig</pre><script>
 const out = []; const say = t => { out.push(t); document.getElementById("o").textContent = out.join("\n"); };
-const caps = async (label, url, filter) => { try { const r = await fetch(url), t = await r.text(); if (!r.ok) return say(label + ": HTTP " + r.status + " " + t.slice(0, 120)); const x = new DOMParser().parseFromString(t, "text/xml"), layers = [...x.querySelectorAll("Layer > Name")].map(n => { const L = n.parentElement, st = [...L.querySelectorAll(":scope > Style > Name")].map(s => s.textContent).slice(0, 7), dim = L.querySelector(":scope > Dimension[name=time]"), tx = dim ? (dim.getAttribute("default") || "") + " " + dim.textContent.trim().slice(-60) : ""; return n.textContent + " [" + (L.querySelector(":scope > Title")?.textContent ?? "") + "] st: " + st.join(", ") + " | t: " + tx; }).filter(s => !filter || filter.test(s)); say(label + ": " + t.length + " tekens, " + layers.length + " lagen\n  " + layers.slice(0, 14).join("\n  ")); } catch (e) { say(label + ": FOUT " + e); } };
+const ROUND = 40075016.686, FULL = { x: 150, y: 100, w: 1600, h: 1740 }, mx = x => (x / 1000 + 32) / 64 * ROUND - ROUND / 2, my = y => ROUND / 2 - (y / 1000 + 20) / 64 * ROUND;
+const NLB = "0,6257115.396264,1208534.924976,7553162.131589", FB = [mx(FULL.x), my(FULL.y + FULL.h), mx(FULL.x + FULL.w), my(FULL.y)].map(v => Math.round(v)).join();
+const img = url => new Promise((ok, bad) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = () => bad(new Error("plaatje laadt niet (CORS of fout)")); im.src = url; });
+async function study(label, base, layer, style, bbox, w, h, pick) {
+  try { const q = `&LAYERS=${layer}&CRS=EPSG:3857&BBOX=${bbox}&WIDTH=${w}&HEIGHT=${h}`, im = await img(base + "&REQUEST=GetMap&FORMAT=image/png&TRANSPARENT=TRUE&STYLES=" + style + q), c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, w, h).data, seen = new Map(); let solid = 0;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = (y * w + x) * 4; if (d[i + 3] < 128) continue; solid++; const key = d[i] << 16 | d[i + 1] << 8 | d[i + 2]; let e = seen.get(key); if (!e) seen.set(key, e = { n: 0, at: null }); e.n++; if (!e.at) { let same = true; for (const o of [-4, 4, -w * 4, w * 4]) if (d[i + o] !== d[i] || d[i + o + 1] !== d[i + 1] || d[i + o + 2] !== d[i + 2] || d[i + o + 3] < 128) same = false; if (same) e.at = [x, y]; } }
+    const list = [...seen].sort((a, b) => b[1].n - a[1].n).filter(e => e[1].at).slice(0, 26); say(label + ": " + (solid / w / h * 100).toFixed(1) + "% gevuld, " + seen.size + " kleuren");
+    const rows = []; for (const [key, e] of list) { let v = "?"; try { const r = await fetch(base + "&REQUEST=GetFeatureInfo&INFO_FORMAT=application/json&FEATURE_COUNT=1&STYLES=&QUERY_LAYERS=" + layer + q + `&I=${e.at[0]}&J=${e.at[1]}`), t = await r.text(); v = pick(t); } catch (err) { v = "fout " + err; } rows.push([key.toString(16).padStart(6, "0"), e.n, v]); }
+    rows.sort((a, b) => parseFloat(a[2]) - parseFloat(b[2])); say(rows.map(r => r[0] + " " + r[1] + " → " + r[2]).join("\n"));
+  } catch (e) { say(label + ": FOUT " + e.message); } }
+const adaguc = t => { try { const j = JSON.parse(t), d = j[0].data, v = Object.values(d)[0]; return v + " " + (j[0].units ?? ""); } catch { return t.slice(0, 70).replace(/\s+/g, " "); } };
+const geos = t => { try { const j = JSON.parse(t), p = j.features[0].properties; return Object.values(p)[0] + " (" + Object.keys(p)[0] + ")"; } catch { return t.slice(0, 70).replace(/\s+/g, " "); } };
 (async () => {
-  const A = "https://anonymous.api.dataplatform.knmi.nl/wms/adaguc-server?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities&";
-  await caps("echotop anoniem", A + "DATASET=radar_echotopheight_5min");
-  await caps("echotop anoniem v", A + "DATASET=radar_echotopheight_5min&DATASET_VERSION=1.0");
-  await caps("msgcpp anoniem", A + "dataset=msg_cpp_products", /height|top|temp|cth|ctt/i);
-  await caps("3d anoniem", A + "DATASET=3d-radar-composite");
-  await caps("geoservices RADAR", "https://geoservices.knmi.nl/adaguc-server?DATASET=RADAR&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities");
-  await caps("geoservices echotop", "https://geoservices.knmi.nl/adaguc-server?DATASET=radar_echotopheight_5min&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities");
-  await caps("eumetsat", "https://view.eumetsat.int/geoserver/ows?service=WMS&version=1.3.0&request=GetCapabilities", /cth|ctth|height|cloud_top|oca|clm/i);
+  const A = "https://anonymous.api.dataplatform.knmi.nl/wms/adaguc-server?SERVICE=WMS&VERSION=1.3.0&";
+  await study("echotops/nearest", A + "DATASET=radar_echotopheight_5min", "echotops", "echotops/nearest", NLB, 745, 799, adaguc);
+  await study("knmi cth grijs", A + "DATASET=msg_cpp_products", "height_at_cloud_top", "CloudTopHeight-gray/nearest", FB, 450, 490, adaguc);
+  await study("eumetsat cth", "https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0", "msg_fes:cth", "", FB, 450, 490, geos);
   say("klaar");
 })();
 </script>
