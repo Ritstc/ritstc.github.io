@@ -95,7 +95,7 @@ html:not([data-dm]) #when,html:not([data-dm]) #when small{color:#14231f;text-sha
     <div id="track"><div id="bars"></div><div id="hours"></div><div id="nowline"></div><input id="t" type="range" step="10" aria-label="Tijd"><div id="knob"></div></div></div>
   <details id="src"><summary>Bronnen en legenda · KNMI, EUMETSAT, NASA</summary>
     <div id="legend"><i></i><span>0,1</span><span>1</span><span>10</span><span>100 mm/u</span></div>
-    <p>Gemeten radar: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0), hier vloeiend getekend. De komende 2 uur berekent deze kaart zelf uit de beweging van de buien. Het roze kader omlijnt het deel dat de gekozen plaats kan raken; het percentage is het natte deel van de strook die eroverheen trekt. Buiten Nederland: gemeten radar van <a href="https://www.rainviewer.com/">RainViewer</a> (afgelopen 2 uur), door deze kaart op dezelfde manier doorgerekend. Pijltjes in de bui: oranje omhoog is sterker dan een kwartier eerder, wit omlaag is zwakker (dubbel: verdubbeld of gehalveerd). Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
+    <p>Gemeten radar: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0), hier vloeiend getekend. De komende 2 uur berekent deze kaart zelf uit de beweging van de buien. Het roze kader omlijnt het deel dat de gekozen plaats kan raken; het percentage is het natte deel van de strook die eroverheen trekt. Buiten Nederland: gemeten radar van <a href="https://www.rainviewer.com/">RainViewer</a> (afgelopen 2 uur), door deze kaart op dezelfde manier doorgerekend. Bliksem (gemeten vanuit de ruimte): elke inslag verschijnt op zijn beurt en blijft staan tot de film opnieuw begint; geel is net, daarna oranje, rood en paars. Pijltjes in de bui: oranje omhoog is sterker dan een kwartier eerder, wit omlaag is zwakker (dubbel: verdubbeld of gehalveerd). Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
     <p>Satelliet en bliksem vanuit de ruimte: <a href="https://view.eumetsat.int/">EUMETSAT</a> (Meteosat-12, GeoColour met nachtkaart van NASA). <span id="listat"></span></p>
     <p><a href="https://cdn.knmi.nl/knmi/map/page/weer/actueel-weer/neerslagradar/WWWRADARLGT_loop.gif">Gemeten blikseminslagen bij het KNMI</a></p></details>
 </section>
@@ -504,28 +504,46 @@ function drawTop(ms) {
 const LI = { frames: new Map(), read: undefined, near: null, n: 0 }, KM = ROUND / 64000 * Math.cos(52.2 * Math.PI / 180) / 1000;   // km per kaarteenheid
 const liUrl = at => EUMW + "&layers=mtg_fd:li_afa&format=image/png&transparent=true&width=800&height=800&time=" + iso(at);
 function liLoad(at) {
-  if (LI.frames.has(at)) return; const q = { at, im: null, cl: null }; LI.frames.set(at, q); if (LI.frames.size > 40) LI.frames.delete(LI.frames.keys().next().value);
+  if (LI.frames.has(at)) return; const q = { at, im: null, cl: null }; LI.frames.set(at, q); if (LI.frames.size > 64) { LI.frames.delete(LI.frames.keys().next().value); LI.all = null; }
   const get = cors => { const im = new Image(); if (cors) im.crossOrigin = "anonymous"; im.onload = () => { q.im = im; if (cors) try { const c = document.createElement("canvas"); c.width = 800; c.height = 800; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, 800, 800); const d = g.getImageData(0, 0, 800, 800).data, cells = new Map();
         for (let y = 0; y < 800; y++) for (let x = 0; x < 800; x++) if (d[(y * 800 + x) * 4 + 3] > 60) { const wx = ROOM.x + (x + 0.5) / 800 * ROOM.w, wy = ROOM.y + (y + 0.5) / 800 * ROOM.h, id = Math.floor(wx / 30) + "," + Math.floor(wy / 30), c = cells.get(id) ?? { x: 0, y: 0, n: 0 }; c.x += wx; c.y += wy; c.n++; cells.set(id, c); }
-        q.cl = [...cells.values()].map(c => ({ id: Math.floor(c.x / c.n / 60) + "," + Math.floor(c.y / c.n / 60), x: c.x / c.n, y: c.y / c.n, n: c.n })).sort((a, b) => b.n - a.n); LI.read = true; } catch { LI.read = false; } else if (LI.read === undefined) LI.read = false; liSum(); dirty = true; };
+        q.cl = [...cells.values()].map(c => ({ id: Math.floor(c.x / c.n / 60) + "," + Math.floor(c.y / c.n / 60), x: c.x / c.n, y: c.y / c.n, n: c.n })).sort((a, b) => b.n - a.n); q.st = strikesOf(q); q.im = null; LI.all = null; LI.read = true; } catch { LI.read = false; } else if (LI.read === undefined) LI.read = false; liSum(); dirty = true; };
     im.onerror = () => { if (cors && LI.read !== true) get(false); }; im.src = liUrl(at) + (cors ? "" : "&_=1"); };
   get(LI.read !== false);
 }
-function liWarm() { const last = five(Date.now()); for (let k = 1; k <= 5; k++) liLoad(last - k * 5 * MIN); }
+function liWarm() { const last = five(Date.now()); for (let k = 1; k <= PAST / 5; k++) setTimeout(() => liLoad(last - k * 5 * MIN), k * 170); }   // alle beelden van de film, zodat het spoor vanaf het begin klopt
 function liSum() {
   const a = Date.now(), ids = new Set(); let best = null; for (const q of LI.frames.values()) if (q.cl && a - q.at < 26 * MIN) for (const c of q.cl) { ids.add(c.id); const km = Math.hypot(c.x - pick.x, c.y - pick.y) * KM; if (!best || km < best.km) best = { km, dir: ["N", "NO", "O", "ZO", "Z", "ZW", "W", "NW"][Math.round((Math.atan2(c.x - pick.x, pick.y - c.y) * 180 / Math.PI + 360) % 360 / 45) % 8] }; }
   const n = ids.size; LI.near = best; LI.n = n; const el = $("listat"); if (el) el.textContent = LI.read === false ? "Bliksem: te zien als beeld, zonder afstand." : LI.read ? (n ? "Bliksem: flitsen gemeten op " + n + (n === 1 ? " plek" : " plekken") + " in de laatste 20 minuten." : "Bliksem: geen flitsen gemeten in de laatste 20 minuten.") : ""; renderChips();
 }
-function drawLi(g, ms) {   // kleine flitsjes precies op de gemeten plek: vers is helder en flikkert even, ouder is kleiner en vager
+// ---- Bliksem als verhaal: elke inslag komt op zijn beurt (een eigen moment binnen de gemeten 5 minuten), flitst even op en blijft daarna
+// als klein teken staan tot de film opnieuw begint. Kleur naar leeftijd: wit-geel is net, dan oranje, rood en paars.
+const LIRAMP = [[0, 255, 250, 205], [4, 255, 228, 92], [15, 255, 176, 46], [40, 255, 106, 42], [90, 226, 58, 94], [150, 164, 60, 207], [300, 122, 72, 200]];
+const liColor = age => { let i = 1; while (i < LIRAMP.length - 1 && age > LIRAMP[i][0]) i++; const p = LIRAMP[i - 1], q = LIRAMP[i], k = clamp((age - p[0]) / (q[0] - p[0]), 0, 1); return `rgb(${Math.round(mix(p[1], q[1], k))},${Math.round(mix(p[2], q[2], k))},${Math.round(mix(p[3], q[3], k))})`; };
+const rnd = (a, b, c) => { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return v - Math.floor(v); };
+const strikesOf = q => q.cl.flatMap(c => Array.from({ length: c.n >= 7 ? 2 : 1 }, (_, k) => { const a = rnd(c.x, c.y, k + 1), b = rnd(c.y, c.x, k + 7); return { x: c.x + (a - 0.5) * 22, y: c.y + (b - 0.5) * 22, at: q.at + rnd(c.x + k, c.y, 3) * 5 * MIN, flip: a > 0.5 ? 1 : -1, turn: (b - 0.5) * 0.5, seed: a * 5, fx: 0 }; }));
+function bolt(g, x, y, s, age, k, p, alpha) {   // p: voortgang van de inslag, 1 = in rust
+  const hot = p < 1, e = 1 - (1 - p) ** 3, size = (age < 5 ? k : age < 12 ? k * 0.85 : k * 0.72) * (hot ? 1 + 1.4 * (1 - e) : 1);
+  if (hot) { const r = 34 * k * (0.6 + e), glow = g.createRadialGradient(x, y, 0, x, y, r); glow.addColorStop(0, `rgba(255,255,235,${0.85 * (1 - e)})`); glow.addColorStop(0.4, `rgba(255,232,120,${0.4 * (1 - e)})`); glow.addColorStop(1, "rgba(255,220,90,0)"); g.globalAlpha = alpha; g.fillStyle = glow; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    g.beginPath(); g.arc(x, y, 5 + 30 * k * e, 0, 7); g.lineWidth = 1.4; g.strokeStyle = `rgba(255,240,170,${0.75 * (1 - e)})`; g.stroke(); }
+  g.globalAlpha = alpha; g.save(); g.translate(x, y); g.rotate(s.turn); g.scale(size * s.flip, size); g.lineWidth = 2.2 / size; g.strokeStyle = "#160c2ed0"; g.stroke(BOLT); g.fillStyle = hot && p < 0.22 ? "#fff" : liColor(age); g.fill(BOLT); g.restore();
+}
+function spark(g, x, y, age, alpha) { const r = age < 60 ? 2.5 : 2; g.globalAlpha = alpha; g.beginPath(); g.arc(x, y, r + 1.1, 0, 7); g.fillStyle = "#120a26b8"; g.fill(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = liColor(age); g.fill(); }
+let liPrev = 0, liGhost = null;
+function drawLi(g, ms) {
   if (!on.bolt || mode !== "radar" || demo) return; if (t < Date.now() - 4 * MIN) for (let k = 0; k < 3; k++) liLoad(five(t) - k * 5 * MIN);
-  const taken = [], k = clamp(0.3 + 0.07 * view.s, 0.32, 0.55), frames = [...LI.frames.values()].filter(q => q.im).sort((a, b) => b.at - a.at);
-  for (const q of frames) { const age = (t - q.at) / MIN; if (age < -1 || age > 21) continue; const fresh = age < 6, fade = fresh ? 1 : 0.75 - 0.45 * (age - 6) / 15;
-    if (!q.cl) { g.globalAlpha = 0.3 * fade; g.drawImage(q.im, sx(ROOM.x), sy(ROOM.y), ROOM.w * view.s, ROOM.h * view.s); continue; }   // de plekken zijn niet uit te lezen: dan het beeld zelf, vaag
-    q.cl.forEach((c, i) => { const x = sx(c.x), y = sy(c.y); if (x < -20 || y < 56 || x > W + 20 || y > H + 20) return; if (taken.length > 160 || taken.some(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 < 1100)) return; taken.push([x, y]);   // niet dichter dan 33 punten op elkaar: het hart van elk flitsgebied eerst
-      const s = fresh ? k : k * 0.78, flick = fresh && !calm ? Math.max(0, Math.sin(ms / 130 + i * 2.1 + q.at % 7) * Math.sin(ms / 470 + i)) ** 2 : 0;
-      if (flick > 0.04) { const rr = 24 * k * (1 + flick), glow = g.createRadialGradient(x, y, 0, x, y, rr); glow.addColorStop(0, `rgba(255,244,170,${0.55 * flick})`); glow.addColorStop(1, "rgba(255,220,90,0)"); g.globalAlpha = 1; g.fillStyle = glow; g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); }
-      g.globalAlpha = fade; g.save(); g.translate(x, y); g.scale(s, s); g.lineWidth = 2.2 / s; g.strokeStyle = "#1c1038"; g.stroke(BOLT); g.fillStyle = fresh ? "#ffe45c" : "#f3d98a"; g.fill(BOLT); g.restore(); }); }
-  g.globalAlpha = 1;
+  if (LI.read === false) { for (const q of LI.frames.values()) { const age = (t - q.at) / MIN; if (!q.im || age < -1 || age > 21) continue; g.globalAlpha = 0.3 * (1 - Math.max(0, age - 5) / 16); g.drawImage(q.im, sx(ROOM.x), sy(ROOM.y), ROOM.w * view.s, ROOM.h * view.s); } g.globalAlpha = 1; return; }   // plekken niet uit te lezen: het beeld zelf, vaag
+  const all = LI.all ??= [...LI.frames.values()].flatMap(q => q.st ?? []).sort((a, b) => a.at - b.at);
+  if (t < liPrev - 20 * MIN) { liGhost = { t: liPrev, ms }; for (const s of all) s.fx = 0; }   // de film begint opnieuw: het oude spoor dooft uit
+  else if (!calm && t > liPrev && t - liPrev < 12 * MIN) for (const s of all) if (s.at > liPrev && s.at <= t) s.fx = ms;   // de tijd loopt over een inslag heen
+  liPrev = t;
+  const k = clamp(0.3 + 0.07 * view.s, 0.32, 0.55), bolts = new Set(), dots = new Set(), still = !playing && !calm;
+  const pass = (until, alpha) => { for (let i = all.length - 1; i >= 0; i--) { const s = all[i]; if (s.at > until || s.at < start - 10 * MIN) continue; const x = sx(s.x), y = sy(s.y); if (x < -20 || y < 56 || x > W + 20 || y > H + 20) continue;
+      const age = (until - s.at) / MIN, beat = still && age < 6 ? (ms / 1000 + s.seed) % 5 : 9, p = alpha < 1 ? 1 : s.fx && ms - s.fx < 900 ? (ms - s.fx) / 900 : beat < 0.9 ? beat / 0.9 : 1, cell = Math.round(x / 24) + "," + Math.round(y / 24);
+      if (age < 25 || p < 1) { if (bolts.has(cell) && p === 1) continue; bolts.add(cell); bolt(g, x, y, s, age, k, p, alpha); }
+      else { const id = Math.round(x / 8) + "," + Math.round(y / 8); if (dots.has(id) || bolts.has(cell)) continue; dots.add(id); spark(g, x, y, age, alpha); } } };
+  if (liGhost) { const a = 1 - (ms - liGhost.ms) / 900; if (a <= 0) liGhost = null; else { pass(liGhost.t, a); bolts.clear(); dots.clear(); } }
+  pass(t, 1); g.globalAlpha = 1;
 }
 // ---- Regenstreepjes waar het regent ----
 let frameDt = 16;
