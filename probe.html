@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><title>probe</title><pre id="o" style="white-space:pre-wrap;font:12px monospace">bezig</pre><script>
+const out = []; const say = t => { out.push(t); document.getElementById("o").textContent = out.join("\n"); };
+const caps = async (label, url, filter) => { try { const r = await fetch(url), t = await r.text(); if (!r.ok) return say(label + ": HTTP " + r.status + " " + t.slice(0, 120)); const x = new DOMParser().parseFromString(t, "text/xml"), layers = [...x.querySelectorAll("Layer > Name")].map(n => { const L = n.parentElement, st = [...L.querySelectorAll(":scope > Style > Name")].map(s => s.textContent).slice(0, 7), dim = L.querySelector(":scope > Dimension[name=time]"), tx = dim ? (dim.getAttribute("default") || "") + " " + dim.textContent.trim().slice(-60) : ""; return n.textContent + " [" + (L.querySelector(":scope > Title")?.textContent ?? "") + "] st: " + st.join(", ") + " | t: " + tx; }).filter(s => !filter || filter.test(s)); say(label + ": " + t.length + " tekens, " + layers.length + " lagen\n  " + layers.slice(0, 14).join("\n  ")); } catch (e) { say(label + ": FOUT " + e); } };
+(async () => {
+  const A = "https://anonymous.api.dataplatform.knmi.nl/wms/adaguc-server?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities&";
+  await caps("echotop anoniem", A + "DATASET=radar_echotopheight_5min");
+  await caps("echotop anoniem v", A + "DATASET=radar_echotopheight_5min&DATASET_VERSION=1.0");
+  await caps("msgcpp anoniem", A + "dataset=msg_cpp_products", /height|top|temp|cth|ctt/i);
+  await caps("3d anoniem", A + "DATASET=3d-radar-composite");
+  await caps("geoservices RADAR", "https://geoservices.knmi.nl/adaguc-server?DATASET=RADAR&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities");
+  await caps("geoservices echotop", "https://geoservices.knmi.nl/adaguc-server?DATASET=radar_echotopheight_5min&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities");
+  await caps("eumetsat", "https://view.eumetsat.int/geoserver/ows?service=WMS&version=1.3.0&request=GetCapabilities", /cth|ctth|height|cloud_top|oca|clm/i);
+  say("klaar");
+})();
+</script>
