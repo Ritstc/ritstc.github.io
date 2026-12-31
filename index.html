@@ -370,14 +370,13 @@ function chain(segs) {   // losse lijnstukjes (elk twee punten met een randnumme
   return out;
 }
 function drawOutline(g) { if (!frame_) return; g.lineCap = g.lineJoin = "round"; for (const [w, c] of [[5, "#ff2e93" + "2c"], [2.6, "#2a0418" + "a8"], [1.25, "#ff6db3"]]) { g.lineWidth = w / view.s; g.strokeStyle = c; g.stroke(frame_.path); } }
-// Over het kader loopt een fel lichtpuntje met een korte staart rond: zo zie je in 1 oogopslag welk deel van de bui bedoeld is.
+// Over het kader loopt langzaam 1 zacht lichtpuntje rond.
 const along = (L, d) => { const T = L.len.at(-1); d = ((d % T) + T) % T; let lo = 0, hi = L.len.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (L.len[m] <= d) lo = m; else hi = m; } const k = (d - L.len[lo]) / (L.len[hi] - L.len[lo] || 1), a = L.pts[lo], b = L.pts[hi]; return [sx(a[0] + (b[0] - a[0]) * k), sy(a[1] + (b[1] - a[1]) * k)]; };
-function drawComet(g, ms) {
-  if (!frame_ || calm || !on.hit || !on.rain) return; g.lineCap = "round";
-  for (const L of frame_.loops) { const total = L.len.at(-1) * view.s; if (total < 70) continue; const count = clamp(Math.round(total / 380), 1, 3);
-    for (let c = 0; c < count; c++) { const d = (ms / 1000 * 85 + c * total / count) / view.s, [hx, hy] = along(L, d); if (hx < -20 || hy < -20 || hx > W + 20 || hy > H + 20) continue; let [px, py] = [hx, hy];
-      for (let q = 1; q <= 14; q++) { const [x, y] = along(L, d - q * 3 / view.s), k = 1 - q / 15; if (Math.hypot(x - px, y - py) > 12) break; g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.lineWidth = 1.2 + 2 * k; g.strokeStyle = `rgba(255,${Math.round(170 + 85 * k)},${Math.round(215 + 40 * k)},${k ** 1.4})`; g.stroke(); px = x; py = y; }
-      const glow = g.createRadialGradient(hx, hy, 0, hx, hy, 9); glow.addColorStop(0, "rgba(255,190,225,.75)"); glow.addColorStop(1, "rgba(255,90,170,0)"); g.fillStyle = glow; g.fillRect(hx - 9, hy - 9, 18, 18); g.beginPath(); g.arc(hx, hy, 2.1, 0, 7); g.fillStyle = "#fff"; g.fill(); } }
+function drawComet(g, ms) {   // rustig: 1 zacht lichtpuntje, alleen op de grootste lijn, dat langzaam rondloopt
+  const L = frame_?.loops[0]; if (!L || calm || !on.hit || !on.rain) return; const total = L.len.at(-1) * view.s; if (total < 90) return;
+  const d = ms / 1000 * 22 / view.s, [hx, hy] = along(L, d); if (hx < -20 || hy < -20 || hx > W + 20 || hy > H + 20) return; let [px, py] = [hx, hy]; g.lineCap = "round";
+  for (let q = 1; q <= 6; q++) { const [x, y] = along(L, d - q * 2.5 / view.s), k = 1 - q / 7; if (Math.hypot(x - px, y - py) > 10) break; g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.lineWidth = 1.6; g.strokeStyle = `rgba(255,225,240,${0.55 * k})`; g.stroke(); px = x; py = y; }
+  const glow = g.createRadialGradient(hx, hy, 0, hx, hy, 6); glow.addColorStop(0, "rgba(255,200,230,.45)"); glow.addColorStop(1, "rgba(255,120,190,0)"); g.fillStyle = glow; g.fillRect(hx - 6, hy - 6, 12, 12); g.beginPath(); g.arc(hx, hy, 1.6, 0, 7); g.fillStyle = "#ffeef6"; g.fill();
 }
 // Het label met tijd en kans staat naast het kader, op de plek met de minste regen eronder, met een dun lijntje naar het kader.
 let pillAt = -1;
