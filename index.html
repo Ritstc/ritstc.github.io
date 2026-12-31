@@ -102,7 +102,7 @@ html:not([data-dm]) #when,html:not([data-dm]) #when small{color:#14231f;text-sha
     <p id="kleur">Kleuren van de regen: <button data-c="knmi">zoals KNMI</button><button data-c="eigen">blauw</button></p>
     <p id="beeld">Beeld: <button data-b="auto">automatisch</button><button data-b="scherp">scherp</button><button data-b="zuinig">zuinig</button></p>
     <div id="legend"><i></i><span>0,1</span><span>1</span><span>10</span><span>100 mm/u</span></div>
-    <p>Gemeten radar: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0), hier vloeiend getekend. De komende 2 uur berekent deze kaart zelf uit de beweging van de buien; daarna gaat de tijdlijn over op het weermodel (Open-Meteo), tot 24 uur vooruit. Dat deel is grover en minder zeker; de balkjes zijn daar lichter. Het roze kader omlijnt het deel dat de gekozen plaats kan raken; het percentage is het natte deel van de strook die eroverheen trekt. Ziet het KNMI-beeld de komende 2 uur niets, dan kijkt het kader met het Europese beeld tot 4 uur vooruit. Buiten Nederland: gemeten radar van <a href="https://www.rainviewer.com/">RainViewer</a> (afgelopen 2 uur), door deze kaart op dezelfde manier doorgerekend. Laag Kans: waar het weermodel onweer mogelijk maakt, uit onstabiele lucht (CAPE, en waar het model die geeft de lifted index) samen met verwachte buien; een warme laag die buien tegenhoudt (CIN) verlaagt de kans; geel is een kleine kans, oranje matig, rood en paars groot. Schuif de tijd naar later om het te zien verschuiven. Bliksem (gemeten vanuit de ruimte): elke inslag verschijnt op zijn beurt en blijft staan tot de film opnieuw begint; geel is net, daarna oranje, rood en paars. Pijltjes in de bui: oranje omhoog is sterker dan een kwartier eerder, wit omlaag is zwakker (dubbel: verdubbeld of gehalveerd). Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
+    <p>Gemeten radar: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0), hier vloeiend getekend. De komende 2 uur berekent deze kaart zelf uit de beweging van de buien; daarna gaat de tijdlijn over op het weermodel (Open-Meteo), tot 24 uur vooruit. Dat deel is grover en minder zeker: de balkjes zijn daar lichter en de regen is op de kaart blauw getekend. Het roze kader omlijnt het deel dat de gekozen plaats kan raken; het percentage is het natte deel van de strook die eroverheen trekt. Ziet het KNMI-beeld de komende 2 uur niets, dan kijkt het kader met het Europese beeld tot 4 uur vooruit. Buiten Nederland: gemeten radar van <a href="https://www.rainviewer.com/">RainViewer</a> (afgelopen 2 uur), door deze kaart op dezelfde manier doorgerekend. Laag Kans: waar het weermodel onweer mogelijk maakt, uit onstabiele lucht (CAPE, en waar het model die geeft de lifted index) samen met verwachte buien; een warme laag die buien tegenhoudt (CIN) verlaagt de kans; geel is een kleine kans, oranje matig, rood en paars groot. Schuif de tijd naar later om het te zien verschuiven. Bliksem (gemeten vanuit de ruimte): elke inslag verschijnt op zijn beurt en blijft staan tot de film opnieuw begint; geel is net, daarna oranje, rood en paars. Pijltjes in de bui: oranje omhoog is sterker dan een kwartier eerder, wit omlaag is zwakker (dubbel: verdubbeld of gehalveerd). Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
     <p>Satelliet en bliksem vanuit de ruimte: <a href="https://view.eumetsat.int/">EUMETSAT</a> (Meteosat-12, GeoColour met nachtkaart van NASA). <span id="listat"></span></p>
     <p><a href="https://cdn.knmi.nl/knmi/map/page/weer/actueel-weer/neerslagradar/WWWRADARLGT_loop.gif">Gemeten blikseminslagen bij het KNMI</a></p></details>
 </section>
@@ -495,6 +495,8 @@ const F = { temp: field(), cloud: field(), rain: field(), risk: field() };
 const ramp = stops => v => { if (v <= stops[0][0]) return stops[0].slice(1); for (let i = 1; i < stops.length; i++) if (v <= stops[i][0]) { const a = stops[i - 1], b = stops[i], f = (v - a[0]) / (b[0] - a[0]); return [1, 2, 3, 4].map(k => mix(a[k], b[k], f)); } return stops.at(-1).slice(1); };
 const make = (stops, lo, hi) => { const n = 512, fn = ramp(stops), a = new Uint8ClampedArray(n * 4); for (let i = 0; i < n; i++) a.set(fn(lo + (hi - lo) * i / (n - 1)), i * 4); return { a, at: v => 4 * Math.round(clamp((v - lo) / (hi - lo), 0, 1) * (n - 1)) }; };
 const rainRamp = () => make([[0, ...SCALE[0].slice(1, 4), 0], [0.06, ...SCALE[0].slice(1, 4), 0], ...SCALE.filter(q => q[0] > 0.2 && q[0] <= 15).map(q => [q[0], q[1], q[2], q[3], 150 + 100 * q[4]])], 0, 15); let RAIN = rainRamp();
+// Het weermodel is altijd in blauw getekend: zo zie je meteen dat het geen radar is.
+const RAINM = make([[0, 176, 220, 250, 0], [0.06, 176, 220, 250, 0], ...SCALES.eigen.filter(q => q[0] > 0.2 && q[0] <= 15).map(q => [q[0], q[1], q[2], q[3], 140 + 100 * q[4]])], 0, 15);
 const RISKC = make([[0, 255, 230, 90, 0], [0.12, 255, 230, 90, 0], [0.25, 255, 222, 80, 125], [0.45, 255, 160, 40, 170], [0.65, 240, 80, 50, 190], [0.85, 214, 48, 140, 205], [1, 150, 50, 200, 215]], 0, 1);
 const TEMP = make([[-12, 120, 70, 170, 190], [-4, 70, 90, 200, 190], [2, 60, 160, 215, 190], [8, 80, 185, 150, 190], [14, 190, 205, 90, 190], [20, 245, 185, 70, 190], [27, 235, 100, 55, 190], [36, 170, 30, 60, 190]], -12, 36);
 const NS = 256, noise = (() => { // naadloze ruis voor de structuur van de wolken
@@ -514,7 +516,7 @@ function paint(name, when, m) {
   for (let i = 0; i < A.length; i++) mid[i] = mix(A[i], B[i], f);
   if (name === "cloud") { const c0 = nearest(cellOf(model.box, 900, 900)), [h0] = frac(model, when), hrs = (when - model.times[0]) / HOUR, ox = -model.u[h0][c0] * hrs * 0.13, oy = -model.v[h0][c0] * hrs * 0.13, kx = m.box.w / FW * 0.13, ky = m.box.h / FH * 0.13, near = m.box.w < FULL.w ? 0.4 : 0, tone = night ? 120 : 168;
     for (let i = 0; i < cells.length; i++) { const cover = lerp(mid, cells[i]) / 100, nx = m.box.x * 0.13 + (i % FW) * kx + ox, ny = m.box.y * 0.13 + Math.floor(i / FW) * ky + oy; let v = fog(nx, ny); if (near) v = v * (1 - near) + fog(nx * 4.3, ny * 4.3) * near; const a = clamp((cover * 1.25 - v) / 0.35, 0, 1), k = i * 4, sh = tone + 33 * (1 - v); px[k] = sh; px[k + 1] = sh + 3; px[k + 2] = sh + 8; px[k + 3] = a * (70 + 120 * cover); }
-  } else { const R = name === "rain" ? RAIN : name === "risk" ? RISKC : TEMP; for (let i = 0; i < cells.length; i++) { const s = R.at(lerp(mid, cells[i])), k = i * 4; px[k] = R.a[s]; px[k + 1] = R.a[s + 1]; px[k + 2] = R.a[s + 2]; px[k + 3] = R.a[s + 3]; } }
+  } else { const R = name === "rain" ? RAINM : name === "risk" ? RISKC : TEMP; for (let i = 0; i < cells.length; i++) { const s = R.at(lerp(mid, cells[i])), k = i * 4; px[k] = R.a[s]; px[k + 1] = R.a[s + 1]; px[k + 2] = R.a[s + 2]; px[k + 3] = R.a[s + 3]; } }
   g.putImageData(d, 0, 0); return c;
 }
 
@@ -559,7 +561,7 @@ function drawBase() {
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   if (model) {
     const m = active(), lay = name => g.drawImage(paint(name, t, m), m.box.x, m.box.y, m.box.w, m.box.h);
-    if (on.temp && !fake) { g.globalAlpha = 1 - 0.35 * lightness; lay("temp"); g.globalAlpha = 1; } if (on.risk && !fake) { g.globalAlpha = 0.85; lay("risk"); g.globalAlpha = 1; } if (on.cloud && !fake && s > 0) { g.globalAlpha = 0.6 * s; lay("cloud"); g.globalAlpha = 1; }
+    if (on.temp && !fake) { g.globalAlpha = 1 - 0.35 * lightness; lay("temp"); g.globalAlpha = 1; } if (on.risk && !fake) { g.globalAlpha = 0.85; lay("risk"); g.globalAlpha = 1; } if (on.cloud && !fake && s > 0) { g.globalAlpha = 0.42 * s; lay("cloud"); g.globalAlpha = 1; }
     if (on.rain) { const v = viewBox(), k = s < 1 ? knmi(t) : null, eu = s < 1 && euAt(t) && !(k?.hd && t <= now + 2 * MIN && [[v.x, v.y], [v.x + v.w, v.y], [v.x, v.y + v.h], [v.x + v.w, v.y + v.h]].every(c => inK(...c, KR * 0.55))), f = k || eu || s >= 1 ? null : measured(); let far = null, any = true; frame_ = null; hdFade = 1 - s;
       if (eu) { maskMode = k?.hd ? 1 : 0; withE(EUE, () => drawHd(t)); maskMode = 0; far = frame_; frame_ = null; }
       g.globalAlpha = 0.93 * (1 - s);
@@ -777,7 +779,7 @@ function frame(ms) {
   if (dirty && ms - drawn > [30, 40, 55][eco]) { drawBase(); dirty = false; drawn = ms; panel(); }
   drawWind(dt); drawTop(ms); if (drawn === ms) snapMaybe(ms); requestAnimationFrame(frame);
 }
-let why = "";
+let why = "", retry = 0;
 async function load(first) {
   if (first) { t = Date.now() - PAST * MIN; } span();
   const [weather, seenN] = await Promise.all([loadModel(FULL).catch(e => { console.warn(e); why = String(e?.message ?? e).slice(0, 60); return null; }), loadKnmi()]);
@@ -785,6 +787,7 @@ async function load(first) {
   if (!seenN) await loadRainviewer().catch(() => {});
   if (demo && radar.length) demo = false; $("block").hidden = !demo; showLast(demo);
   $("note").textContent = demo ? "" : !seenN ? (radar.length ? "KNMI niet bereikbaar, nu RainViewer" : "Geen radarbeeld, wel verwachting") : !weather ? fake ? "Alleen radar, het weermodel reageert niet (" + why + ")" : "Verversen lukte niet" : SATFIX ? "Proef: satellietbeeld van " + fmt(SATFIX, { day: "numeric", month: "long" }) + " " + clock(SATFIX) : "";
+  if (!weather && !demo && !retry) retry = setTimeout(() => { retry = 0; load(false); }, 25000);   // het weermodel weigert soms even: straks nog eens
   span(); loadSeries(); wantFine(); showStar(); EUE.KPX = kmOf(pick.y); loadEu().then(ok => { if (ok) loadSeries(); }); if (!holds(FULL, { x: pick.x, y: pick.y, w: 0, h: 0 })) wantWide(); if (!demo) { if (on.cloud) satWarm(); liWarm(); loadExtra(); }
 }
 applyLook(); $("theme").onclick = () => { look = { auto: "nacht", nacht: "dag", dag: "auto" }[look]; store.set("thema", look); applyLook(); say(look === "auto" ? "Dag of nacht: automatisch" : look === "nacht" ? "Nachtmodus" : "Dagmodus"); clearWind(); };
