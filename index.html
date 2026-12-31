@@ -103,7 +103,7 @@ html:not([data-dm]) #when,html:not([data-dm]) #when small{color:#14231f;text-sha
     <p id="kleur">Kleuren van de regen: <button data-c="knmi">zoals KNMI</button><button data-c="eigen">blauw</button></p>
     <p id="beeld">Beeld: <button data-b="auto">automatisch</button><button data-b="scherp">scherp</button><button data-b="zuinig">zuinig</button></p>
     <div id="legend"><i></i><span>0,1</span><span>1</span><span>10</span><span>100 mm/u</span></div>
-    <p>Gemeten radar: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0), hier vloeiend getekend. Bij het afspelen staat de film even stil op de laatste meting; alles daarna is berekend. De komende 2 uur berekent deze kaart zelf uit de beweging van de buien; daarna gaat de tijdlijn over op het weermodel (Open-Meteo), tot 24 uur vooruit. Dat deel is grover en minder zeker (boven Nederland een punt per 23 km): de balkjes zijn daar lichter en de regen is op de kaart blauw getekend. Het roze kader omlijnt het deel dat de gekozen plaats kan raken; het percentage is het natte deel van de strook die eroverheen trekt. Ziet het KNMI-beeld de komende 2 uur niets, dan kijkt het kader met het Europese beeld tot 4 uur vooruit. Buiten Nederland: gemeten radar van <a href="https://www.rainviewer.com/">RainViewer</a> (afgelopen 2 uur), door deze kaart op dezelfde manier doorgerekend. Laag Kans: waar het weermodel onweer mogelijk maakt, uit onstabiele lucht (CAPE, en waar het model die geeft de lifted index) samen met verwachte buien; een warme laag die buien tegenhoudt (CIN) verlaagt de kans; geel is een kleine kans, oranje matig, rood en paars groot. Schuif de tijd naar later om het te zien verschuiven. Bliksem (gemeten vanuit de ruimte): elke inslag verschijnt op zijn beurt en blijft staan tot de film opnieuw begint; geel is net, daarna oranje, rood en paars. Pijltjes in de bui: oranje omhoog is sterker dan een kwartier eerder, wit omlaag is zwakker (dubbel: verdubbeld of gehalveerd). Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
+    <p>Gemeten radar: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0), hier vloeiend getekend. Bij het afspelen staat de film even stil op de laatste meting; alles daarna is berekend. De komende 2 uur berekent deze kaart zelf uit de beweging van de buien; daarna gaat de tijdlijn over op het weermodel (Open-Meteo), tot 24 uur vooruit. Dat deel is grover en minder zeker (boven Nederland een punt per 23 km): de balkjes zijn daar lichter en de regen is op de kaart blauw getekend. Het roze kader omlijnt het deel dat de gekozen plaats kan raken; het ballonnetje bij je plaats geeft de tijd en de kans; het percentage is het natte deel van de strook die eroverheen trekt. Ziet het KNMI-beeld de komende 2 uur niets, dan kijkt het kader met het Europese beeld tot 4 uur vooruit. Buiten Nederland: gemeten radar van <a href="https://www.rainviewer.com/">RainViewer</a> (afgelopen 2 uur), door deze kaart op dezelfde manier doorgerekend. Laag Kans: waar het weermodel onweer mogelijk maakt, uit onstabiele lucht (CAPE, en waar het model die geeft de lifted index) samen met verwachte buien; een warme laag die buien tegenhoudt (CIN) verlaagt de kans; geel is een kleine kans, oranje matig, rood en paars groot. Schuif de tijd naar later om het te zien verschuiven. Bliksem (gemeten vanuit de ruimte): elke inslag verschijnt op zijn beurt en blijft staan tot de film opnieuw begint; geel is net, daarna oranje, rood en paars. Trend: de rand van de bui is oranje waar hij sterker wordt dan een kwartier eerder en heeft lichte stippen waar hij afzwakt; de pijltjes staan net buiten de rand (dubbel: verdubbeld of gehalveerd). Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
     <p>Satelliet en bliksem vanuit de ruimte: <a href="https://view.eumetsat.int/">EUMETSAT</a> (Meteosat-12, GeoColour met nachtkaart van NASA). <span id="listat"></span></p>
     <p><a href="https://cdn.knmi.nl/knmi/map/page/weer/actueel-weer/neerslagradar/WWWRADARLGT_loop.gif">Gemeten blikseminslagen bij het KNMI</a></p></details>
 </section>
@@ -287,12 +287,30 @@ function trend() {
     if (!bad && n && Math.abs(sum / n) >= 0.5) list.push({ x, y, d: sum / n, fx, fy }); }
   return T;
 }
-function chev(g, x, y, d, fade) { const k = d > 0 ? -1 : 1; g.globalAlpha = fade; g.beginPath(); for (const o of Math.abs(d) >= 1 ? [-3, 3] : [0]) { g.moveTo(x - 5, y + o - 2.5 * k); g.lineTo(x, y + o + 2.5 * k); g.lineTo(x + 5, y + o - 2.5 * k); } g.lineWidth = 4.6; g.strokeStyle = "#08121ecc"; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = d > 0 ? "#ffb21f" : "#e8fbff"; g.stroke(); g.globalAlpha = 1; }
+function chev(g, x, y, d, fade, k = 1) { const up = d > 0 ? -1 : 1; g.globalAlpha = fade; g.beginPath(); for (const o of Math.abs(d) >= 1 ? [-3 * k, 3 * k] : [0]) { g.moveTo(x - 5 * k, y + o - 2.5 * k * up); g.lineTo(x, y + o + 2.5 * k * up); g.lineTo(x + 5 * k, y + o - 2.5 * k * up); } g.lineWidth = 4.6 * k; g.strokeStyle = "#08121ecc"; g.stroke(); g.lineWidth = 2.2 * k; g.strokeStyle = d > 0 ? "#ffb21f" : "#e8fbff"; g.stroke(); g.globalAlpha = 1; }
+// De trend staat niet meer op de bui maar eromheen: de rand van de bui kleurt oranje waar hij sterker wordt en krijgt lichte stippen waar hij afzwakt,
+// met hier en daar een pijltje net buiten de rand. Zo blijft de bui zelf vrij.
+let trendArt = null;
+function trendBuild() {
+  trendArt = null; if (!on.grow || !on.rain || demo || !W) return; const up = new Path2D(), down = new Path2D(), cand = [], both = NLE.HD.cur && EUE.HD.cur, px = [8, 10, 12][eco], step = px / view.s, x0 = ux(0), y0 = uy(60), nx = Math.ceil(W / px) + 2, ny = Math.ceil((H - 60) / px) + 2; let fade = 0;
+  for (const E of [EUE, NLE]) if (E.HD.cur) withE(E, () => { const mins = (t - hdTimes().at(-1)) / MIN; if (mins < -12 || mins > 80) return; const T = trend(); if (!T.list.length) return; const least = E === EUE ? 0.75 : 0.5, cell = AREA.w / RW, map = new Map();
+    for (const p of T.list) if (Math.abs(p.d) >= least) map.set(Math.floor((p.x + p.fx * mins) / 6) * 4096 + Math.floor((p.y + p.fy * mins) / 6), p.d); if (!map.size) return;
+    const dAt = (wx, wy) => { const cx = Math.floor((wx - AREA.x) / cell / 6), cy = Math.floor((wy - AREA.y) / cell / 6); let best = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const d = map.get((cx + i) * 4096 + cy + j); if (d !== undefined && Math.abs(d) > Math.abs(best)) best = d; } return best; };
+    const F = new Float32Array(nx * ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const wx = x0 + i * step, wy = y0 + j * step; F[j * nx + i] = (both && (E === NLE) !== inK(wx, wy, KR * 0.95)) || !dAt(wx, wy) ? NaN : levAt((wx - AREA.x) / AREA.w, (wy - AREA.y) / AREA.h) - 20; }
+    fade = Math.max(fade, mins > 35 ? 1 - (mins - 35) / 45 : 1);
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { const k = j * nx + i, p = F[k], q = F[k + 1], r = F[k + nx + 1], u = F[k + nx]; if (p !== p || q !== q || r !== r || u !== u) continue; const id = (p > 0 ? 8 : 0) | (q > 0 ? 4 : 0) | (r > 0 ? 2 : 0) | (u > 0 ? 1 : 0); if (!id || id === 15) continue;
+      const x = x0 + i * step, y = y0 + j * step, d = dAt(x + step / 2, y + step / 2); if (!d) continue; const path = d > 0 ? up : down, Tp = [x + step * p / (p - q), y], Rp = [x + step, y + step * q / (q - r)], Bp = [x + step * u / (u - r), y + step], Lp = [x, y + step * p / (p - u)], seg = (m, n) => { path.moveTo(m[0], m[1]); path.lineTo(n[0], n[1]); };
+      switch (id) { case 1: case 14: seg(Lp, Bp); break; case 2: case 13: seg(Bp, Rp); break; case 3: case 12: seg(Lp, Rp); break; case 4: case 11: seg(Tp, Rp); break; case 6: case 9: seg(Tp, Bp); break; case 7: case 8: seg(Lp, Tp); break; default: seg(Lp, Tp); seg(Bp, Rp); }
+      const gx = q + r - p - u, gy = u + r - p - q, gl = Math.hypot(gx, gy) || 1; cand.push({ x: x + step / 2 - gx / gl * 11 / view.s, y: y + step / 2 - gy / gl * 11 / view.s, d }); } });
+  if (!fade) return; const marks = []; cand.sort((a, b) => Math.abs(b.d) - Math.abs(a.d)); const gap = (96 / view.s) ** 2;
+  for (const c of cand) { if (marks.length >= 26) break; const y = sy(c.y), x = sx(c.x); if (x < 8 || y < 70 || x > W - 8 || y > H - 8) continue; if (marks.every(m => (m.x - c.x) ** 2 + (m.y - c.y) ** 2 > gap)) marks.push(c); }
+  trendArt = { up, down, marks, fade };
+}
 function drawTrend(g) {
-  if (!on.grow || !on.rain || demo) return; const both = NLE.HD.cur && EUE.HD.cur; g.lineCap = g.lineJoin = "round";
-  for (const E of [EUE, NLE]) if (E.HD.cur) withE(E, () => { const mins = (t - hdTimes().at(-1)) / MIN; if (mins < -12 || mins > 80) return; const cell = AREA.w / RW, eu = E === EUE, least = eu ? 0.75 : 0.5, n = Math.max(1, Math.round((eu ? 66 : 38) / (6 * cell * view.s))), fade = mins > 35 ? 1 - (mins - 35) / 45 : 1, T = trend(); let list = T.by.get(n);
-    if (!list) { const m = new Map(); for (const p of T.list) { const id = Math.floor(p.x / 6 / n) + "," + Math.floor(p.y / 6 / n), q = m.get(id) ?? { x: 0, y: 0, d: 0, n: 0, fx: p.fx, fy: p.fy }; q.x += p.x; q.y += p.y; q.d += p.d; q.n++; m.set(id, q); } list = [...m.values()].map(q => ({ x: q.x / q.n, y: q.y / q.n, d: q.d / q.n, fx: q.fx, fy: q.fy })).filter(q => Math.abs(q.d) >= least); T.by.set(n, list); if (T.by.size > 8) T.by.delete(T.by.keys().next().value); }
-    for (const p of list) { const wx = AREA.x + (p.x + p.fx * mins) * cell, wy = AREA.y + (p.y + p.fy * mins) * cell; if (both && (E === NLE) !== inK(wx, wy)) continue; const x = sx(wx), y = sy(wy); if (x < -10 || y < 64 || x > W + 10 || y > H + 10 || levAt((wx - AREA.x) / AREA.w, (wy - AREA.y) / AREA.h) < 20) continue; chev(g, x, y, p.d, fade); } });
+  const A = trendArt; if (!A || !on.grow || !on.rain) return; g.save(); world(g); g.lineCap = g.lineJoin = "round"; g.globalAlpha = A.fade;
+  g.lineWidth = 5.5 / view.s; g.strokeStyle = "#ff9d0a3c"; g.stroke(A.up); g.lineWidth = 2 / view.s; g.strokeStyle = "#ffb21f"; g.stroke(A.up);
+  g.setLineDash([0.1, 5.5 / view.s]); g.lineWidth = 2.6 / view.s; g.strokeStyle = "#e4f8ff"; g.stroke(A.down); g.restore();
+  for (const m of A.marks) chev(g, sx(m.x), sy(m.y), m.d, A.fade, 0.8);
 }
 // Beweging: vergelijk blokken van twee beelden met ongeveer 15 minuten ertussen. Uitkomst in cellen per minuut.
 const FX = 16, FY = 17;
@@ -371,19 +389,19 @@ function chain(segs) {   // losse lijnstukjes (elk twee punten met een randnumme
   return out;
 }
 function drawOutline(g) { if (!frame_) return; g.lineCap = g.lineJoin = "round"; for (const [w, c] of [[5, "#ff2e93" + "2c"], [2.6, "#2a0418" + "a8"], [1.25, "#ff6db3"]]) { g.lineWidth = w / view.s; g.strokeStyle = c; g.stroke(frame_.path); } }
-// Het label met tijd en kans staat naast het kader, op de plek met de minste regen eronder, met een dun lijntje naar het kader.
-let pillAt = -1;
-function placePill(g, text, w, x, y, R, names) {
-  const loops = frame_?.loops ?? []; let fb = null; for (const L of loops) for (const p of L.pts) { const px = sx(p[0]), py = sy(p[1]); if (px < -60 || py < 0 || px > W + 60 || py > H + 60) continue; fb ??= [px, py, px, py]; fb[0] = Math.min(fb[0], px); fb[1] = Math.min(fb[1], py); fb[2] = Math.max(fb[2], px); fb[3] = Math.max(fb[3], py); }
-  const wetAt = (px, py) => { const wx = ux(px), wy = uy(py); for (const E of [NLE, EUE]) if (E.HD.cur && withE(E, () => levAt((wx - AREA.x) / AREA.w, (wy - AREA.y) / AREA.h)) >= 20) return true; return false; };
-  let best = null, id = 0, bb = null; const qx = sx(pick.x), qy = sy(pick.y), mk = [qx - 14, qy - 15, qx + 26 + pick.name.length * 8.5, qy + 15];   // de gekozen plek en zijn naam blijven vrij
-  for (const b of [fb, [x - R, y - R, x + R, y + R]]) { if (!b || best) continue; bb = b; const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, hw = (b[2] - b[0]) / 2, hh = (b[3] - b[1]) / 2;
-    for (const gap of [26, 58]) for (const [ox, oy] of [[0, -1], [1, -1], [-1, -1], [1, 0], [-1, 0], [0, 1], [1, 1], [-1, 1]]) { const px = cx + ox * (hw + gap + w / 2) - w / 2, py = cy + oy * (hh + gap + 13) - 13, me = id++; if (px < 6 || px + w > W - 6 || py < 74 || py + 26 > H - 8 || (px + w > W - 64 && py + 26 > H - 216) || (px < 150 && py < 116) || (px < mk[2] && px + w > mk[0] && py < mk[3] && py + 26 > mk[1])) continue;
-      let wet = 0; for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) if (wetAt(px - 6 + i * (w + 12) / 4, py - 6 + j * 19)) wet++; const over = names.filter(o => px < o[2] && px + w > o[0] && py < o[3] && py + 26 > o[1]).length, score = wet * 4 + over * 5 + gap / 20 + me * 0.05 - (me === pillAt ? 3 : 0); if (!best || score < best.score) best = { score, px, py, me }; } }
-  if (!best) best = { px: clamp(x - w / 2, 6, W - w - 6), py: clamp(y - 34 - R, 74, H - 34), me: -1 }; pillAt = best.me;
-  const mx = best.px + w / 2, my = best.py + 13; let tx = clamp(mx, bb[0], bb[2]), ty = clamp(my, bb[1], bb[3]), near = 1e12; for (const L of loops) for (const p of L.pts) { const qx = sx(p[0]), qy = sy(p[1]), d = (qx - mx) ** 2 + (qy - my) ** 2; if (d < near) { near = d; tx = qx; ty = qy; } }
-  g.lineCap = "round"; g.beginPath(); g.moveTo(mx, my); g.lineTo(tx, ty); g.lineWidth = 3.4; g.strokeStyle = "#2a0418a0"; g.stroke(); g.lineWidth = 1.4; g.strokeStyle = "#ff6db3"; g.stroke(); g.beginPath(); g.arc(tx, ty, 2.4, 0, 7); g.fillStyle = "#ff6db3"; g.fill();
-  g.fillStyle = "#c4126e"; g.beginPath(); g.roundRect ? g.roundRect(best.px, best.py, w, 26, 13) : g.rect(best.px, best.py, w, 26); g.fill(); g.lineWidth = 1.2; g.strokeStyle = "#ffffffc8"; g.stroke(); g.fillStyle = "#fff"; g.fillText(text, best.px + 9, best.py + 14);
+// Het ballonnetje met tijd en kans hoort bij de gekozen plek en blijft daar staan: aan de kant waar de bui het laatst aankomt.
+// Het verspringt alleen als die plek van het scherm valt of onder een knop komt.
+let pillAt = -1, pillKey = "";
+function placePill(g, text, w, a, names) {
+  const px = sx(pick.x), py = sy(pick.y), sp = Math.hypot(a.fx, a.fy) || 1, fx = a.fx / sp, fy = a.fy / sp, mk = [px - 14, py - 15, px + 26 + pick.name.length * 8.5, py + 15];
+  const slot = k => { const an = k * Math.PI / 4, dx = Math.cos(an), dy = Math.sin(an), cx = px + dx * (30 + w / 2 * Math.abs(dx) + 13 * Math.abs(dy)), cy = py + dy * (30 + w / 2 * Math.abs(dx) + 13 * Math.abs(dy)); return { k, dx, dy, x: cx - w / 2, y: cy - 13 }; };
+  const fits = q => !(q.x < 6 || q.x + w > W - 6 || q.y < 74 || q.y + 26 > H - 8 || (q.x + w > W - 64 && q.y + 26 > H - 216) || (q.x < 150 && q.y < 116) || (q.x < mk[2] && q.x + w > mk[0] && q.y < mk[3] && q.y + 26 > mk[1]));
+  const key = [pick.x, pick.y, hit.E === EUE, Math.round(Math.atan2(fy, fx) * 4 / Math.PI)].join(); let q = pillKey === key && pillAt >= 0 ? slot(pillAt) : null;
+  if (!q || !fits(q)) { q = null; let best = 1e9; for (let k = 0; k < 8; k++) { const c = slot(k); if (!fits(c)) continue; const score = -(c.dx * fx + c.dy * fy) * 10 + names.filter(o => c.x < o[2] && c.x + w > o[0] && c.y < o[3] && c.y + 26 > o[1]).length * 3; if (score < best) { best = score; q = c; } } pillKey = key; pillAt = q ? q.k : -1; }
+  if (!q) q = { x: clamp(px - w / 2, 6, W - w - 6), y: clamp(py - 48, 74, H - 34), dx: 0, dy: -1 };
+  const mx = q.x + w / 2, my = q.y + 13, tx = px + q.dx * 11, ty = py + q.dy * 11;   // een staartje naar de plek
+  g.lineCap = "round"; g.beginPath(); g.moveTo(mx, my); g.lineTo(tx, ty); g.lineWidth = 5; g.strokeStyle = "#ffffffc8"; g.stroke(); g.lineWidth = 3; g.strokeStyle = "#c4126e"; g.stroke();
+  g.fillStyle = "#c4126e"; g.beginPath(); g.roundRect ? g.roundRect(q.x, q.y, w, 26, 13) : g.rect(q.x, q.y, w, 26); g.fill(); g.lineWidth = 1.2; g.strokeStyle = "#ffffffc8"; g.stroke(); g.fillStyle = "#fff"; g.fillText(text, q.x + 9, q.y + 14);
 }
 // Zonder 3D-kaart tekent de processor hetzelfde beeld, iets grover.
 const cpu = { c: document.createElement("canvas") };
@@ -569,7 +587,7 @@ const measured = () => { const l = radar.at(-1); if (demo || !l || t > l.at + 5 
 
 const farK = () => { const q = clamp((t - now - 95 * MIN) / (25 * MIN), 0, 1); return q * q * (3 - 2 * q); };   // 0: radar, 1: weermodel; de overgang ligt tussen 95 en 120 minuten vooruit
 function drawBase() {
-  frame_ = null; const g = base, s = farK(), S0 = SATSKIN[night ? "night" : "day"], land = satOn() && s < 1 ? { sea: hexMix(S0.sea, skin.sea, s), near: hexMix(S0.near, skin.near, s), nl: hexMix(S0.nl, skin.nl, s) } : skin; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = land.sea; g.fillRect(0, 0, W * dpr, H * dpr); world(g); NLE.HD.cur = EUE.HD.cur = null;
+  frame_ = null; trendArt = null; const g = base, s = farK(), S0 = SATSKIN[night ? "night" : "day"], land = satOn() && s < 1 ? { sea: hexMix(S0.sea, skin.sea, s), near: hexMix(S0.near, skin.near, s), nl: hexMix(S0.nl, skin.nl, s) } : skin; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = land.sea; g.fillRect(0, 0, W * dpr, H * dpr); world(g); NLE.HD.cur = EUE.HD.cur = null;
   g.fillStyle = land.near; g.fill(EULAND); NEAR.forEach(p => g.fill(p)); g.fillStyle = land.nl; g.fill(NL); g.fillStyle = land.sea; g.fill(LAKE); g.lineJoin = g.lineCap = "round"; drawSat(g, s); g.lineWidth = 0.9 / view.s; g.strokeStyle = satShown ? "#ffffff38" : skin.prov; g.stroke(PROV); if (!satShown) { g.lineWidth = 1.7 / view.s; g.strokeStyle = skin.river; g.stroke(RIVER); } drawTiles(g);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   if (model) {
@@ -581,6 +599,7 @@ function drawBase() {
       if (k?.hd) { g.globalAlpha = 1; maskMode = eu ? -1 : 0; drawHd(t); maskMode = 0; frame_ ??= far; drawOutline(g); } else if (eu) { frame_ = far; drawOutline(g); } else if (k) { clean = false; g.imageSmoothingEnabled = view.s < 1.6; g.drawImage(k.im, AREA.x, AREA.y, AREA.w, AREA.h); g.imageSmoothingEnabled = true; } else if (f) { clean = false; f.img.forEach(({ im, i, j }) => g.drawImage(im, i * 1000, j * 1000, 1000, 1000)); } else any = false;
       if (!fake && (s > 0 || !any)) { g.globalAlpha = 0.93 * (any ? s : 1); lay2("rain"); }   // voorbij 2 uur: de neerslag uit het weermodel
       g.globalAlpha = 1; hdFade = 1; }
+    trendBuild();
   }
   g.lineJoin = "round"; g.lineWidth = 1 / view.s; g.strokeStyle = satShown ? "#ffffff66" : skin.edge + "90"; NEAR.forEach(p => g.stroke(p)); g.stroke(EULINE); g.globalAlpha = 1 - lightness; g.lineWidth = (satShown ? 1.2 : 1.6) / view.s; g.strokeStyle = satShown ? "#ffffffb0" : skin.edge; g.stroke(NL); g.lineWidth = 1 / view.s; g.stroke(LAKE); g.globalAlpha = 1;
 }
@@ -603,7 +622,7 @@ function drawTop(ms) {
   withE(hitE(), () => { const A2 = on.hit && on.rain && HD.on && !demo && aimAt(), lead = A2 ? (now - A2.last) / MIN : 0, gone = (t - now) / MIN, hz = HZ();
   if (A2 && gone < 118) { const cell = AREA.w / RW, nx = -A2.fy / A2.speed, ny = A2.fx / A2.speed, s0 = Math.max(0, -gone), s1 = hz - gone, side = (s, k) => { const R = spread(A2, s + gone + lead) * k; return [sx(pick.x + (nx * R - A2.fx * s) * cell), sy(pick.y + (ny * R - A2.fy * s) * cell)]; };
     g.save(); g.setLineDash([5, 6]); g.lineWidth = 1.6; g.strokeStyle = darkMap ? "#ff8cc4c8" : "#c4126ea0"; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(...side(s0, k)); g.lineTo(...side(s1, k)); g.stroke(); } g.restore();
-    if (hit && hit.at > t) { const [x, y] = side((hit.at - t) / MIN, 0), text = clock(five(hit.at + 2.5 * MIN)) + "  " + Math.round(hit.p * 20) * 5 + "%"; g.font = "700 14px Barlow, sans-serif"; if (x > -30 && y > 40 && x < W + 30 && y < H + 30) placePill(g, text, g.measureText(text).width + 18, x, y, spread(A2, (hit.at - t) / MIN + gone + lead) * cell * view.s, boxes.slice(2)); } } });
+    if (hit && hit.at > t && px > 0 && py > 60 && px < W && py < H) { const text = clock(five(hit.at + 2.5 * MIN)) + "  " + Math.round(hit.p * 20) * 5 + "%"; g.font = "700 14px Barlow, sans-serif"; placePill(g, text, g.measureText(text).width + 18, A2, boxes.slice(2)); } } });
   g.beginPath(); g.arc(px, py, 7, 0, 7); g.fillStyle = "#d5382a"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#fff"; g.stroke();
 }
 const LI = { frames: new Map(), read: undefined, near: null, n: 0 }, KM = ROUND / 64000 * Math.cos(52.2 * Math.PI / 180) / 1000;   // km per kaarteenheid
