@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset="utf-8"><title>probe</title><pre id="o">bezig</pre><script>
+const toLon = x => (x / 1000 + 32) / 64 * 360 - 180, toLat = y => Math.atan(Math.sinh(Math.PI * (1 - 2 * (y / 1000 + 20) / 64))) * 180 / Math.PI;
+const FULL = { x: 150, y: 100, w: 1600, h: 1740 }, grid = (nx, ny) => Array.from({ length: nx * ny }, (_, i) => ({ x: FULL.x + (i % nx) * FULL.w / (nx - 1), y: FULL.y + Math.floor(i / nx) * FULL.h / (ny - 1) }));
+const out = []; const say = t => { out.push(t); document.getElementById("o").textContent = out.join("\n"); };
+(async () => { for (const n of [210, 420]) { const pts = grid(28, 30).slice(0, n), t0 = performance.now();
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=" + pts.map(p => toLat(p.y).toFixed(2)) + "&longitude=" + pts.map(p => toLon(p.x).toFixed(2)) + "&hourly=precipitation,cloud_cover&forecast_hours=26&timeformat=unixtime";
+  try { const r = await fetch(url), t = await r.text(); say(n + " punten: HTTP " + r.status + ", " + t.length + " tekens, url " + url.length + ", " + Math.round(performance.now() - t0) + " ms | " + t.slice(0, 90)); } catch (e) { say(n + " punten: FOUT " + e + ", url " + url.length); } } })();
+</script>
