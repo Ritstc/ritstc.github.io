@@ -777,13 +777,14 @@ function frame(ms) {
   if (dirty && ms - drawn > [30, 40, 55][eco]) { drawBase(); dirty = false; drawn = ms; panel(); }
   drawWind(dt); drawTop(ms); if (drawn === ms) snapMaybe(ms); requestAnimationFrame(frame);
 }
+let why = "";
 async function load(first) {
   if (first) { t = Date.now() - PAST * MIN; } span();
-  const [weather, seenN] = await Promise.all([loadModel(FULL).catch(() => null), loadKnmi()]);
+  const [weather, seenN] = await Promise.all([loadModel(FULL).catch(e => { console.warn(e); why = String(e?.message ?? e).slice(0, 60); return null; }), loadKnmi()]);
   if (weather) { model = weather; demo = fake = false; } else if (!model || demo || fake) { model = sampleModel(); demo = !seenN; setPlay(false); fake = true; }
   if (!seenN) await loadRainviewer().catch(() => {});
   if (demo && radar.length) demo = false; $("block").hidden = !demo; showLast(demo);
-  $("note").textContent = demo ? "" : !seenN ? (radar.length ? "KNMI niet bereikbaar, nu RainViewer" : "Geen radarbeeld, wel verwachting") : !weather ? fake ? "Alleen radar, het weermodel reageert niet" : "Verversen lukte niet" : SATFIX ? "Proef: satellietbeeld van " + fmt(SATFIX, { day: "numeric", month: "long" }) + " " + clock(SATFIX) : "";
+  $("note").textContent = demo ? "" : !seenN ? (radar.length ? "KNMI niet bereikbaar, nu RainViewer" : "Geen radarbeeld, wel verwachting") : !weather ? fake ? "Alleen radar, het weermodel reageert niet (" + why + ")" : "Verversen lukte niet" : SATFIX ? "Proef: satellietbeeld van " + fmt(SATFIX, { day: "numeric", month: "long" }) + " " + clock(SATFIX) : "";
   span(); loadSeries(); wantFine(); showStar(); EUE.KPX = kmOf(pick.y); loadEu().then(ok => { if (ok) loadSeries(); }); if (!holds(FULL, { x: pick.x, y: pick.y, w: 0, h: 0 })) wantWide(); if (!demo) { if (on.cloud) satWarm(); liWarm(); loadExtra(); }
 }
 applyLook(); $("theme").onclick = () => { look = { auto: "nacht", nacht: "dag", dag: "auto" }[look]; store.set("thema", look); applyLook(); say(look === "auto" ? "Dag of nacht: automatisch" : look === "nacht" ? "Nachtmodus" : "Dagmodus"); clearWind(); };
