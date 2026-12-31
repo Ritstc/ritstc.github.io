@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #layers button{flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 15px 0 11px;border-radius:22px;background:var(--off);color:#dfe9e6;font-weight:600}
 #layers button[aria-pressed=true]{background:#f6f4ec;color:#14231f}#layers[hidden]{display:none}[data-night] #facts .hot{color:#ff8a76}
 #layers svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#zoom{position:absolute;right:12px;bottom:12px;display:grid;gap:8px}#d3b{font-size:15px;font-weight:700;letter-spacing:.02em}#d3bar{position:absolute;left:12px;bottom:64px;display:grid;gap:8px}#d3bar[hidden],#map canvas[hidden]{display:none}#d3bar button{width:44px;height:44px;border-radius:22px;background:var(--paper);display:grid;place-items:center;box-shadow:0 1px 5px #0003}#d3bar .ic{transition:none}
+#zoom{position:absolute;right:12px;bottom:12px;display:grid;gap:8px}#d3b{font-size:15px;font-weight:700;letter-spacing:.02em}#d3bar{position:absolute;right:64px;bottom:12px;display:flex;gap:8px}#d3bar[hidden],#map canvas[hidden]{display:none}#d3bar button{width:44px;height:44px;border-radius:22px;background:var(--paper);display:grid;place-items:center;box-shadow:0 1px 5px #0003}#d3bar .ic{transition:none}
 body.d3 #base{visibility:hidden}body.d3 #wind{display:none}#gl3{background:linear-gradient(#8fbbe2,#c4dcee 42%,#dbe8ef 64%)}[data-night] #gl3{background:linear-gradient(#060f1c,#14263c 40%,#27425a 64%)}
 #zoom button{width:44px;height:44px;border-radius:22px;background:var(--paper);font-size:24px;font-weight:600;line-height:1;display:grid;place-items:center;box-shadow:0 1px 5px #0003}
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -104,7 +104,7 @@ html:not([data-dm]) #when,html:not([data-dm]) #when small{color:#14231f;text-sha
   <details id="src"><summary>Bronnen en legenda · KNMI, EUMETSAT, NASA</summary>
     <p id="kleur">Kleuren van de regen: <button data-c="knmi">zoals KNMI</button><button data-c="eigen">blauw</button></p>
     <p id="beeld">Beeld: <button data-b="auto">automatisch</button><button data-b="scherp">scherp</button><button data-b="zuinig">zuinig</button></p>
-    <p>3D (knop rechts): je kijkt schuin over de kaart. De buien staan als kolommen tot de hoogte die de KNMI-radar meet (buientoppen, in stappen van ongeveer 900 m); waar die meting ontbreekt, en buiten Nederland, is de hoogte geschat uit de regensterkte. Het wolkendek ligt op de hoogte van de wolkentop uit satellietmetingen (KNMI, elk kwartier, alleen rond Nederland). Hoogtes zijn 8 keer overdreven. Roze kader, ballonnetje, pijltjes en bliksem zie je alleen op de vlakke kaart.</p>
+    <p>3D (knop rechts): je kijkt schuin over de kaart. De buien staan als kolommen tot de hoogte die de KNMI-radar meet (buientoppen, in stappen van ongeveer 900 m); waar die meting ontbreekt, en buiten Nederland, is de hoogte geschat uit de regensterkte. Het wolkendek ligt op de hoogte van de wolkentop uit satellietmetingen (KNMI, elk kwartier, alleen rond Nederland). Onder de klok staat of de hoogte gemeten of geschat is. De hoogtedienst van het KNMI heeft een uurlimiet die alle anonieme gebruikers samen delen; is die op, dan zie je tien minuten lang schattingen en geen wolkendek. Hoogtes zijn 8 keer overdreven. Roze kader, ballonnetje, pijltjes en bliksem zie je alleen op de vlakke kaart.</p>
     <div id="legend"><i></i><span>0,1</span><span>1</span><span>10</span><span>100 mm/u</span></div>
     <p>Gemeten radar: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0), hier vloeiend getekend. Bij het afspelen staat de film even stil op de laatste meting; alles daarna is berekend. De komende 2 uur berekent deze kaart zelf uit de beweging van de buien; daarna gaat de tijdlijn over op het weermodel (Open-Meteo), tot 24 uur vooruit. Dat deel is grover en minder zeker (boven Nederland een punt per 32 km): de balkjes zijn daar lichter en de regen is op de kaart blauw getekend. Het roze kader omlijnt het deel dat de gekozen plaats kan raken; het ballonnetje naast je plaats geeft de tijd en de kans, en het lijntje wijst het deel van de bui aan dat eraan komt; het percentage is het natte deel van de strook die eroverheen trekt. Ziet het KNMI-beeld de komende 2 uur niets, dan kijkt het kader met het Europese beeld tot 4 uur vooruit. Buiten Nederland: gemeten radar van <a href="https://www.rainviewer.com/">RainViewer</a> (afgelopen 2 uur), door deze kaart op dezelfde manier doorgerekend. Laag Kans: waar het weermodel onweer mogelijk maakt, uit onstabiele lucht (CAPE, en waar het model die geeft de lifted index) samen met verwachte buien; een warme laag die buien tegenhoudt (CIN) verlaagt de kans; geel is een kleine kans, oranje matig, rood en paars groot. Schuif de tijd naar later om het te zien verschuiven. Bliksem (gemeten vanuit de ruimte): elke inslag verschijnt op zijn beurt en blijft staan tot de film opnieuw begint; geel is net, daarna oranje, rood en paars. Trend: pijltjes net buiten de rand van de bui. Oranje omhoog is sterker dan een kwartier eerder, wit omlaag is zwakker (dubbel: verdubbeld of gehalveerd). Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
     <p>Satelliet en bliksem vanuit de ruimte: <a href="https://view.eumetsat.int/">EUMETSAT</a> (Meteosat-12, GeoColour met nachtkaart van NASA). <span id="listat"></span></p>
@@ -725,9 +725,9 @@ let shown = ""; const lp = k => LAYERS.find(l => l[0] === k)[2], FICON = { "Temp
 function panel() {
   const x = pos(t) * 100; $("knob").style.left = x + "%"; if (+$("t").value !== Math.round(pos(t) * 500) * 2) $("t").value = Math.round(pos(t) * 500) * 2;
   $("tonow").hidden = playing || Math.abs(t - Date.now()) < 8 * MIN || !$("week").hidden || demo;
-  if (!model) return; const round = five(t + 2.5 * MIN), k = radarAt(t), key = [stay > 0, on.risk, round, pick.x, pick.y, k?.kind, !!measured(), demo, series.length].join(); if (key === shown) return; shown = key;
+  if (!model) return; const round = five(t + 2.5 * MIN), k = radarAt(t), key = [stay > 0, on.risk, round, pick.x, pick.y, k?.kind, !!measured(), demo, series.length, in3D && note3].join(); if (key === shown) return; shown = key;
   const mm = rainAt(t), u = value("u", pick.x, pick.y, t), v = value("v", pick.x, pick.y, t), speed = Math.hypot(u, v), dir = (Math.atan2(-u, v) * 180 / Math.PI + 360) % 360, s = stormAt(pick.x, pick.y, t), rk = fake ? 0 : riskAt(pick.x, pick.y, t);
-  $("place").textContent = pick.name; $("when").innerHTML = clock(round) + "<small>" + fmt(round, { weekday: "long" }) + " · " + (demo ? "geen verbinding" : k ? k.kind === "doorgerekend" ? "verwacht, berekend" : k.kind === "teruggerekend" ? "teruggerekend" : (stay > 0 ? "laatste meting" : k.kind) + ", " + (k.src ?? "KNMI") : measured() ? "gemeten, RainViewer" : t < now ? "berekend" : "verwacht, weermodel") + "</small>"; $("t").setAttribute("aria-valuetext", clock(round));
+  $("place").textContent = pick.name; $("when").innerHTML = clock(round) + "<small>" + fmt(round, { weekday: "long" }) + " · " + (demo ? "geen verbinding" : k ? k.kind === "doorgerekend" ? "verwacht, berekend" : k.kind === "teruggerekend" ? "teruggerekend" : (stay > 0 ? "laatste meting" : k.kind) + ", " + (k.src ?? "KNMI") : measured() ? "gemeten, RainViewer" : t < now ? "berekend" : "verwacht, weermodel") + "</small>" + (in3D && note3 ? "<small>" + note3 + "</small>" : ""); $("t").setAttribute("aria-valuetext", clock(round));
   $("facts").innerHTML = [["Temp.", Math.round(value("temp", pick.x, pick.y, t)) + "°C"], [mm < 0.1 ? "Regen" : "mm/uur", mm < 0.1 ? "droog" : mm.toFixed(1).replace(".", ",")], ["Wind", ["N", "NO", "O", "ZO", "Z", "ZW", "W", "NW"][Math.round(dir / 45) % 8] + " " + bft(speed)], on.risk ? ["CAPE", Math.round(value("cape", pick.x, pick.y, t) / 10) * 10] : ["Bewolkt", Math.round(value("cloud", pick.x, pick.y, t)) + "%"], ["Onweer", s === 2 ? "ja" : rk >= 0.65 ? "groot" : rk >= 0.4 ? "matig" : rk >= 0.2 || s ? "klein" : "nee", s || rk >= 0.4]].map(([k, val, hot], i) => fake && (demo || i !== 1) ? [k, "–"] : [k, val, hot]).map(([k, val, hot]) => `<div><dt><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="${FICON[k] ?? FICON.Regen}"/></svg><span>${k}</span></dt><dd${hot ? ' class="hot"' : ""}>${k === "CAPE" ? "CAPE " : ""}${val}${k === "mm/uur" ? " mm/u" : ""}</dd></div>`).join("");
 }
 function strip() {
@@ -772,7 +772,7 @@ const TEMPI = [[0.25, "¼×"], [0.5, "½×"], [1, "1×"], [2, "2×"], [4, "4×"]
 const showTempo = () => { const q = TEMPI.find(q => q[0] === tempo); $("tempo").textContent = q[1]; $("tempo").setAttribute("aria-label", "Afspeelsnelheid " + q[1].replace("¼", "een kwart ").replace("½", "de helft ") + ", tik voor de volgende"); };
 $("tempo").onclick = () => { tempo = TEMPI[(TEMPI.findIndex(q => q[0] === tempo) + 1) % TEMPI.length][0]; store.set("tempo", tempo); showTempo(); if (!playing) setPlay(true); }; showTempo();
 const setPlay = v => { playing = v; $("play").innerHTML = v ? ICON.stop : ICON.play; $("play").setAttribute("aria-label", v ? "Pauzeren" : "Afspelen"); };
-$("play").onclick = () => { if (!playing && t >= end - 5 * MIN) t = start; setPlay(!playing); };
+$("play").onclick = () => { if (!playing && t >= end - 5 * MIN) t = start; setPlay(!playing); if (playing && in3D) topsWarm(); };
 $("t").oninput = e => { setPlay(false); t = timeAt(e.target.value / 1000); dirty = true; };
 
 function span() { now = Date.now(); start = five(now) - PAST * MIN; mid = start + (PAST + 120) * MIN; end = five(now) + 24 * HOUR; $("t").min = 0; $("t").max = 1000; t = clamp(t, start, end); document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === (!$("loop").hidden ? "knmi" : !$("week").hidden ? "week" : mode))); strip(); dirty = true; }
@@ -802,33 +802,49 @@ const zoomBy = k => flyTo(cam?.b.cx ?? view.cx, cam?.b.cy ?? view.cy, (cam?.b.s 
 // Schuin kijken over de kaart. De vlakke kaart wordt de grond; daarboven staan de buien als kolommen tot hun gemeten tophoogte
 // (KNMI-radar, "echotops") en ligt het wolkendek op de gemeten hoogte van de wolkentop (KNMI, uit satellietmetingen).
 // Hoogtes zijn 8 keer overdreven, anders zie je ze niet: 10 km hoog is op deze schaal maar een paar procent van Nederland.
-let in3D = false, dirty3 = false, G3 = null, anim3 = null, g3 = null, M3 = null, CAM = null, topsReal = 0, topsEst = 0;
+let in3D = false, dirty3 = false, G3 = null, anim3 = null, g3 = null, M3 = null, CAM = null;
 const C3 = { tilt: 0, bear: 0 }, FOV = 36 * Math.PI / 180, EX = 8, ZU = EX / 0.385, ZMAX = 13, Z3 = 2.6;   // ZU: kaarteenheden per km hoogte
 const rc3 = document.createElement("canvas"), rain3 = rc3.getContext("2d"), rd3 = document.createElement("canvas"), rdG = rd3.getContext("2d", { willReadFrequently: true });
 const KD = "https://anonymous.api.dataplatform.knmi.nl/wms/adaguc-server?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&";
 const mercBox = b => [b.x / 64000 * ROUND, (0.5 - (b.y + b.h + 20000) / 64000) * ROUND, (b.x + b.w) / 64000 * ROUND, (0.5 - (b.y + 20000) / 64000) * ROUND].map(Math.round).join();
 
+// De hoogtedienst van het KNMI deelt één uurlimiet met alle anonieme gebruikers en staat per adres één verzoek per seconde toe.
+// Daarom: één verzoek tegelijk met ruim een seconde ertussen, elk beeld bewaren (een beeld van een voorbij tijdstip verandert niet meer),
+// en na een weigering tien minuten niets vragen. Lukt het niet, dan wordt de hoogte geschat en staat dat in beeld.
+let kBusy = false, kNext = 0, kBlock = 0, note3 = ""; const kQ = [], KSTORE = "hoogte1";
+async function kRun() { if (kBusy) return; kBusy = true;
+  while (kQ.length) { const job = kQ.shift(); let blob = null, store = null;
+    try { store = await caches.open(KSTORE); const hit = await store.match(job.url); if (hit) blob = await hit.blob(); } catch {}
+    if (!blob) { if (Date.now() < kBlock || document.hidden || !in3D) { job.bad(Date.now() < kBlock); continue; }
+      const wait = kNext - Date.now(); if (wait > 0) await new Promise(r => setTimeout(r, wait)); kNext = Date.now() + 1300;
+      try { const r = await fetch(job.url, { mode: "cors" }); if (r.ok && (r.headers.get("content-type") || "").startsWith("image")) { blob = await r.blob(); try { await store?.put(job.url, new Response(blob, { headers: { "content-type": "image/png" } })); const ks = await store.keys(); if (ks.length > 70) for (const k of ks.slice(0, ks.length - 56)) store.delete(k); } catch {} }
+        else if (r.status === 403 || r.status === 429) kBlock = Date.now() + (r.status === 429 ? 20000 : 10 * MIN); } catch {} }
+    if (!blob) { job.bad(Date.now() < kBlock); dirty = true; continue; }
+    try { const im = await createImageBitmap(blob); job.ok(im); im.close?.(); } catch { job.bad(false); } }
+  kBusy = false; dirty = true; }
+const kget = (url, ok, bad, first) => { kQ[first ? "unshift" : "push"]({ url, ok, bad }); kRun(); }, kAgain = blocked => blocked ? Math.max(kBlock, Date.now()) + 4000 : Date.now() + 90000;
+
 // Buientoppen. De kaartdienst geeft klassen van 30 "flight levels" (ruim 900 m); de kleur zegt welke klasse.
 const TOPC = [[40, 100, 200], [90, 150, 230], [150, 210, 255], [190, 230, 255], [225, 245, 255], [255, 255, 255], [255, 245, 225], [255, 225, 200], [255, 205, 170], [255, 180, 120], [255, 140, 60], [245, 100, 30], [220, 80, 20], [188, 40, 0], [150, 0, 0]];
 const TOPS = new Map(), EUTOPS = new Map(), estTop = l => l < 20 ? 0 : Math.round(15 + 65 * clamp((l - 20) / 200, 0, 1) ** 0.8);   // geschat uit de regensterkte: 1,5 tot 8 km (in tienden van km)
-function topsLoad(at) {
-  let q = TOPS.get(at); if (q) return q; const fr = NLE.HD.frames.get(at); if (!fr?.lev) return null; q = { h: null, real: false }; TOPS.set(at, q); const w = NLE.RW, hh = NLE.RH;
-  const build = px => { const lev = fr.lev, h = new Uint8Array(w * hh); let mx = 0; for (let i = 0; i < h.length; i++) { let v = 0; if (px && px[i * 4 + 3] > 127) { const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2]; let best = 0, bd = 1e9; for (let k = 0; k < 15; k++) { const c = TOPC[k], d = (r - c[0]) ** 2 + (g - c[1]) ** 2 + (b - c[2]) ** 2; if (d < bd) { bd = d; best = k; } } v = Math.round(22.9 + 9.14 * best); } h[i] = v || estTop(lev[i]); if (lev[i] >= 20 && h[i] > mx) mx = h[i]; } q.h = h; q.max = mx / 10; q.real = !!px; if (px) topsReal++; else topsEst++; dirty = true; };
-  pic("top", KD + `DATASET=radar_echotopheight_5min&LAYERS=echotops&STYLES=echotops/nearest&BBOX=${MERC}&WIDTH=${w}&HEIGHT=${hh}&TIME=${iso(at)}`, im => { let px = null; try { rd3.width = w; rd3.height = hh; rdG.drawImage(im, 0, 0, w, hh); px = rdG.getImageData(0, 0, w, hh).data; } catch {} build(px); }, () => build(null));
+function topsLoad(at, first) {
+  let q = TOPS.get(at); if (q && !(q.again && Date.now() > q.again)) return q; const fr = NLE.HD.frames.get(at); if (!fr?.lev) return q ?? null; if (!q) { q = { h: null, real: false }; TOPS.set(at, q); } q.again = 0; const w = NLE.RW, hh = NLE.RH;
+  const build = (px, blocked) => { const lev = fr.lev, h = new Uint8Array(w * hh); let mx = 0; for (let i = 0; i < h.length; i++) { let v = 0; if (px && px[i * 4 + 3] > 127) { const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2]; let best = 0, bd = 1e9; for (let k = 0; k < 15; k++) { const c = TOPC[k], d = (r - c[0]) ** 2 + (g - c[1]) ** 2 + (b - c[2]) ** 2; if (d < bd) { bd = d; best = k; } } v = Math.round(22.9 + 9.14 * best); } h[i] = v || estTop(lev[i]); if (lev[i] >= 20 && h[i] > mx) mx = h[i]; } if (q.tex) { g3?.deleteTexture(q.tex); q.tex = null; } q.h = h; q.max = mx / 10; q.real = !!px; q.again = px ? 0 : kAgain(blocked); dirty = true; };
+  kget(KD + `DATASET=radar_echotopheight_5min&LAYERS=echotops&STYLES=echotops/nearest&BBOX=${MERC}&WIDTH=${w}&HEIGHT=${hh}&TIME=${iso(at)}`, im => { let px = null; try { rd3.width = w; rd3.height = hh; rdG.clearRect(0, 0, w, hh); rdG.drawImage(im, 0, 0, w, hh); px = rdG.getImageData(0, 0, w, hh).data; } catch {} build(px); }, blocked => build(null, blocked), first);
   if (TOPS.size > 22) { const old = [...TOPS.keys()].sort((a, b) => a - b)[0]; const o = TOPS.get(old); if (o.tex) g3?.deleteTexture(o.tex); TOPS.delete(old); }
   return q;
 }
 function euTops(at) { let q = EUTOPS.get(at); if (q) return q; const fr = EUE.HD.frames.get(at); if (!fr?.lev) return null; const h = new Uint8Array(fr.lev.length), b = EUE.bias || 0; for (let i = 0; i < h.length; i++) h[i] = estTop(fr.lev[i] - b); q = { h }; EUTOPS.set(at, q);
   if (EUTOPS.size > 3) { const old = [...EUTOPS.keys()].sort((a, b) => Math.abs(b - at) - Math.abs(a - at))[0]; const o = EUTOPS.get(old); if (o.tex) g3?.deleteTexture(o.tex); EUTOPS.delete(old); } return q; }
-const topsWarm = () => { const ten = 10 * MIN; [...NLE.HD.frames.keys()].filter(k => k % ten === 0).sort((a, b) => b - a).forEach((k, i) => setTimeout(() => in3D && topsLoad(k), 200 + i * 260)); };
+const topsWarm = () => { const ten = 10 * MIN; [...NLE.HD.frames.keys()].filter(k => k % ten === 0).sort((a, b) => b - a).forEach(k => topsLoad(k)); };
 
 // Hoogte van de wolkentop: een grijsbeeld, lineair van 0 tot ruim 12 km. Elk kwartier een nieuw beeld.
 const CTH = new Map(), CNX = 90, CNY = 98;
-function cthLoad(at) { if (CTH.has(at)) return; const q = { ok: false, at }; CTH.set(at, q);
-  pic("cth", KD + `DATASET=msg_cpp_products&LAYERS=height_at_cloud_top&STYLES=CloudTopHeight-gray/nearest&BBOX=${mercBox(FULL)}&WIDTH=${CNX}&HEIGHT=${CNY}&TIME=${iso(at)}`, im => { try { rd3.width = CNX; rd3.height = CNY; rdG.clearRect(0, 0, CNX, CNY); rdG.drawImage(im, 0, 0, CNX, CNY); const px = rdG.getImageData(0, 0, CNX, CNY).data, n = CNX * CNY; let h = new Float32Array(n), m = new Float32Array(n);
+function cthLoad(at) { const o = CTH.get(at); if (o && !(o.again && Date.now() > o.again)) return; const q = { ok: false, at, again: 0 }; CTH.set(at, q);
+  kget(KD + `DATASET=msg_cpp_products&LAYERS=height_at_cloud_top&STYLES=CloudTopHeight-gray/nearest&BBOX=${mercBox(FULL)}&WIDTH=${CNX}&HEIGHT=${CNY}&TIME=${iso(at)}`, im => { try { rd3.width = CNX; rd3.height = CNY; rdG.clearRect(0, 0, CNX, CNY); rdG.drawImage(im, 0, 0, CNX, CNY); const px = rdG.getImageData(0, 0, CNX, CNY).data, n = CNX * CNY; let h = new Float32Array(n), m = new Float32Array(n);
       for (let i = 0; i < n; i++) if (px[i * 4 + 3] > 127) { h[i] = (47.3 * px[i * 4] + 80) / 1000; m[i] = 1; }
       for (let pass = 0; pass < 2; pass++) { const h2 = new Float32Array(n), m2 = new Float32Array(n); for (let j = 0; j < CNY; j++) for (let i = 0; i < CNX; i++) { let sh = 0, sm = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const x = clamp(i + a, 0, CNX - 1), y = clamp(j + b, 0, CNY - 1), k = y * CNX + x; sh += h[k] * m[k]; sm += m[k]; } h2[j * CNX + i] = sm ? sh / sm : 0; m2[j * CNX + i] = sm / 9; } h = h2; m = m2; }   // gaten vullen en gladstrijken
-      q.h = h; q.m = m; q.ok = true; dirty = true; } catch {} }, () => {});
+      q.h = h; q.m = m; q.ok = true; dirty = true; } catch {} }, blocked => { q.again = kAgain(blocked); }, true);
   if (CTH.size > 18) { const old = [...CTH.keys()].sort((a, b) => a - b)[0]; CTH.delete(old); } }
 function cthAt(when) { const q15 = 15 * MIN, at = Math.floor(Math.min(when, Date.now() - 25 * MIN) / q15) * q15; cthLoad(at); let best = null, gap = 80 * MIN; for (const [k, v] of CTH) if (v.ok && Math.abs(k - at) < gap) { gap = Math.abs(k - at); best = v; } return best; }
 
@@ -883,7 +899,8 @@ function render3() {
   if (cl) { const im = satAt(t, false); let ok = false; if (im && cors.sat !== false) { if (satOf !== im) { try { bind(0, T3.sat); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, im); satOf = im; } catch { satOf = null; } } ok = satOf === im; }
     g.useProgram(T3.pc.p); u = T3.pc.u; g.uniformMatrix4fv(u("M"), false, M3); g.uniform4f(u("F"), FULL.x, FULL.y, FULL.w, FULL.h); g.uniform3f(u("Q"), 0.62, 0, 11 * ZU); g.uniform4f(u("EY"), CAM.E[0], CAM.E[1], CAM.E[2], CAM.D); bind(0, ok ? T3.sat : T3.white); g.uniform1i(u("S"), 0); g.bindBuffer(g.ARRAY_BUFFER, T3.mesh); g.vertexAttribPointer(0, 4, g.FLOAT, false, 0, 0); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, T3.idx); g.drawElements(g.TRIANGLES, T3.count, g.UNSIGNED_SHORT, 0); }
   // buien
-  if (on.rain && !far3) { const ten = 10 * MIN, nl = NLE.HD.cur && NLE.HD.on, lastN = nl ? Math.max(...NLE.HD.frames.keys()) : 0, a = Math.floor(Math.min(t, lastN) / ten) * ten, b = Math.min(a + ten, Math.floor(lastN / ten) * ten), qa = nl ? topsLoad(a) : null, qb = nl ? topsLoad(b) : null;
+  const hs = []; let allReal = true;
+  if (on.rain && !far3) { const ten = 10 * MIN, nl = NLE.HD.cur && NLE.HD.on, lastN = nl ? Math.max(...NLE.HD.frames.keys()) : 0, a = Math.floor(Math.min(t, lastN) / ten) * ten, b = Math.min(a + ten, Math.floor(lastN / ten) * ten), qa = nl ? topsLoad(a, true) : null, qb = nl ? topsLoad(b, true) : null;
     const A = qa?.h ? qa : qb?.h ? qb : null, B = qb?.h ? qb : A, ta = A === qa ? a : b, tb = B === qb ? b : ta, da = (t - ta) / MIN, db = (t - tb) / MIN, mixK = tb > ta ? clamp((t - ta) / (tb - ta), 0, 1) : 0;
     let fn = [0, 0], fe = [0, 0], et = null, eat = 0; if (NLE.HD.cur) withE(NLE, () => { fn = flowAt(HD.cur.f, (view.cx - AREA.x) / AREA.w, (view.cy - AREA.y) / AREA.h); });
     if (EUE.HD.cur && EUE.HD.on) { const ks = [...EUE.HD.frames.keys()].filter(k => k <= t + MIN).sort((x, y) => y - x); eat = ks[0] ?? Math.min(...EUE.HD.frames.keys()); et = euTops(eat); withE(EUE, () => { fe = flowAt(HD.cur.f, (view.cx - AREA.x) / AREA.w, (view.cy - AREA.y) / AREA.h); }); }
@@ -891,11 +908,14 @@ function render3() {
     g.useProgram(T3.pr.p); u = T3.pr.u; g.uniformMatrix4fv(u("M"), false, M3); g.uniform4f(u("G"), G3.x, G3.y, G3.w, G3.h); bind(0, T3.rain); g.uniform1i(u("R"), 0); bind(1, tA); g.uniform1i(u("A"), 1); bind(2, tB); g.uniform1i(u("B"), 2); bind(3, tE); g.uniform1i(u("E"), 3);
     g.uniform4f(u("NA"), NA.x, NA.y, NA.w, NA.h); g.uniform4f(u("EA"), ROOM.x, ROOM.y, ROOM.w, ROOM.h); g.uniform4f(u("OF"), fn[0] * da / NLE.RW, fn[1] * da / NLE.RH, fn[0] * db / NLE.RW, fn[1] * db / NLE.RH); g.uniform2f(u("EO"), fe[0] * (t - eat) / MIN / 1024, fe[1] * (t - eat) / MIN / 1024);
     const zt = clamp(Math.max(A?.max ?? 0, B?.max ?? 0, et ? 8.2 : 0) + 0.4, 3, ZMAX), n = Math.round(clamp(zt * ZU * view.s * Math.max(Math.sin(C3.tilt * Math.PI / 180), 0.2) / 2.3, 10, [56, 36, 24][eco])), dz = zt / n; g.bindBuffer(g.ARRAY_BUFFER, T3.quad); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-    for (let k = 0; k < n; k++) { const z = (k + 0.5) * dz; g.uniform1f(u("Z"), z * ZU); g.uniform4f(u("K"), mixK, z, dz, clamp(18 / n, 0.24, 0.7)); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); } }
+    for (let k = 0; k < n; k++) { const z = (k + 0.5) * dz; g.uniform1f(u("Z"), z * ZU); g.uniform4f(u("K"), mixK, z, dz, clamp(18 / n, 0.24, 0.7)); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); }
+    if (A || et || nl) hs.push(A?.real ? (t > lastN + 6 * MIN ? "buitoppen uit laatste meting" : "buitoppen gemeten") + (et && view.s / lowNL() < 0.8 ? " (NL)" : "") : nl && !A ? "buitoppen laden" : "buitoppen geschat"); if (!A?.real) allReal = false; }
+  if (on.cloud && !far3) { hs.push(cl ? "wolkentoppen gemeten" : "geen wolkenhoogte"); if (!cl) allReal = false; }
+  const n3 = hs.join(" · ") + (hs.length && !allReal && Date.now() < kBlock ? " (KNMI-limiet)" : ""); if (n3 !== note3) { note3 = n3; panel(); }
 }
 // Plaatsnamen in 3D: op de grond, omgerekend naar het scherm.
 function drawTop3() {
-  const g = top_; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); if (!M3) return; g.textBaseline = "middle"; g.lineJoin = "round"; const boxes = [[W - 64, H - 268, W, H], [0, 0, 150, 116], [0, H - 170, 64, H]], zoom = view.s / lowNL(), wideV = zoom < 0.8, rank = zoom > 2.6 ? 3 : zoom > 1.6 || W > 700 ? 2 : 1;
+  const g = top_; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); if (!M3) return; g.textBaseline = "middle"; g.lineJoin = "round"; const boxes = [[W - 64, H - 268, W, H], [0, 0, 150, 116], [0, H - 170, 64, H], [W - 164, H - 62, W, H], [0, 108, 280, 134]], zoom = view.s / lowNL(), wideV = zoom < 0.8, rank = zoom > 2.6 ? 3 : zoom > 1.6 || W > 700 ? 2 : 1;
   const label = c => { const q = proj3(c.x, c.y); if (!q) return; const [x, y] = q; if (x < 0 || y < 70 || x > W || y > H) return; const here = c.name === pick.name, text = c.name, small = c.pop < 60000; g.font = (here ? "700 14px" : small ? "500 13px" : "600 14px") + " Barlow, sans-serif"; const w = g.measureText(text).width, left = x + 10 + w > W - 6, gap = here ? 12 : 9, tx = left ? x - gap - w : x + gap, b = [tx - 4, y - 11, tx + w + 4, y + 11];
     if (boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return; boxes.push(b); g.lineWidth = 3.5; g.strokeStyle = "#0a1a22d8"; g.strokeText(text, tx, y); g.fillStyle = "#fff"; g.fillText(text, tx, y); g.beginPath(); g.arc(x, y, here ? 6 : small ? 2 : 3, 0, 7); if (here) { g.fillStyle = "#e0312a"; g.fill(); g.lineWidth = 2.2; g.strokeStyle = "#fff"; g.stroke(); } else { g.lineWidth = 2; g.stroke(); g.fill(); } };
   label(pick); if (wideV) for (const c of EUC) if (c.rank <= (zoom > 0.34 ? 2 : 1) && c.name !== pick.name) label(c);
@@ -903,7 +923,7 @@ function drawTop3() {
 }
 function set3D(v) {
   if (v && !g3 && !init3()) return say("3D lukt niet op dit toestel (" + (T3.err ?? "onbekend") + ")"); in3D = v; document.body.classList.toggle("d3", v); $("gl3").hidden = !v; $("d3bar").hidden = !v; $("d3b").textContent = v ? "2D" : "3D"; $("d3b").setAttribute("aria-label", v ? "Terug naar de vlakke kaart" : "Kaart in 3D"); clearWind(); size();
-  if (v) { C3.tilt = 0; C3.bear = 0; anim3 = { k: "tilt", a: 0, b: 55, t0: performance.now(), ms: calm ? 1 : 1100 }; topsWarm(); cthAt(t); say("3D: hoogtes zijn 8 keer overdreven"); } else anim3 = null; dirty = true;
+  if (v) { C3.tilt = 0; C3.bear = 0; anim3 = { k: "tilt", a: 0, b: 55, t0: performance.now(), ms: calm ? 1 : 1100 }; if (playing) topsWarm(); cthAt(t); say("3D: hoogtes zijn 8 keer overdreven"); } else { anim3 = null; note3 = ""; panel(); } dirty = true;
 }
 function step3(ms) { if (!anim3) return; const k = clamp((ms - anim3.t0) / anim3.ms, 0, 1), e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; C3[anim3.k] = anim3.a + (anim3.b - anim3.a) * e; if (k >= 1) { C3.bear = ((C3.bear % 360) + 360) % 360; anim3 = null; } $("spin").firstElementChild.style.transform = `rotate(${-C3.bear}deg)`; dirty = true; }
 $("d3b").onclick = () => set3D(!in3D);
@@ -931,7 +951,7 @@ function frame(ms) {
 let why = "", retry = 0;
 async function load(first) {
   if (first) { t = Date.now() - PAST * MIN; } span();
-  if (in3D) setTimeout(topsWarm, 4000);
+  if (in3D && playing) setTimeout(topsWarm, 4000);
   const [weather, seenN] = await Promise.all([loadModel(FULL).catch(e => { console.warn(e); why = String(e?.message ?? e).slice(0, 60); return null; }), loadKnmi()]);
   if (weather) { model = weather; demo = fake = false; } else if (!model || demo || fake) { model = sampleModel(); demo = !seenN; setPlay(false); fake = true; }
   if (!seenN) await loadRainviewer().catch(() => {});
