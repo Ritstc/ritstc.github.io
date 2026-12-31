@@ -196,6 +196,12 @@ const kmOf = y => ROOM.w / 1024 * ROUND / 64e6 * Math.cos(toLat(y) * Math.PI / 1
 const RAD = [[51.837, 5.138], [52.953, 4.79]].map(([la, lo]) => [toX(lo), toY(la)]), KR = 200 / (ROUND / 64e6 * Math.cos(52.4 * Math.PI / 180));   // verder weg kijken de Nederlandse radars over lage regen heen
 const KPATH = new Path2D(), OUTK = new Path2D(); { const [[ax, ay], [bx, by]] = RAD, phi = Math.atan2(by - ay, bx - ax); KPATH.arc(ax, ay, KR, phi + Math.PI / 2, phi + Math.PI * 1.5); KPATH.arc(bx, by, KR, phi - Math.PI / 2, phi + Math.PI / 2); KPATH.closePath(); OUTK.rect(-9000, -9000, 18000, 18000); OUTK.addPath(KPATH); }
 const inK = (x, y, r = KR) => { const [[ax, ay], [bx, by]] = RAD, dx = bx - ax, dy = by - ay, k = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(x - ax - k * dx, y - ay - k * dy) < r; };
+// Overgang tussen de twee bronnen, zonder harde rand. Het telt waar de regen GEMETEN is, niet waar hij nu getekend wordt:
+// Europese regen telt niet binnen 110 km van de Nederlandse radars, helemaal vanaf 200 km; KNMI-regen telt helemaal tot 200 km en dooft uit tot 260 km.
+// Zo blijft een bui die van ver komt zichtbaar als hij Nederland binnentrekt, ook als de Nederlandse radars hem op afstand nog niet zagen.
+let maskMode = 0;   // 1: Europees beeld, -1: KNMI-beeld, 0: geen overgang
+const maskR = mode => mode > 0 ? [KR * 0.55, KR] : [KR, KR * 1.3];
+const maskAt = (x, y, mode = maskMode) => { if (!mode) return 1; const [[ax, ay], [bx, by]] = RAD, dx = bx - ax, dy = by - ay, k = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1), [r0, r1] = maskR(mode), q = clamp((Math.hypot(x - ax - k * dx, y - ay - k * dy) - r0) / (r1 - r0), 0, 1), w = q * q * (3 - 2 * q); return mode > 0 ? w : 1 - w; };
 const eng = () => EUE.HD.on && (!NLE.HD.on || !inK(pick.x, pick.y)) ? EUE : NLE;   // de bron voor de gekozen plek
 const levelOf = mm => mm < 0.1 ? 0 : Math.round(20 + 235 * clamp(Math.log10(mm / 0.1) / 3, 0, 1)), mmOf = l => l < 14 ? 0 : 0.1 * 10 ** (3 * Math.max(0, l - 20) / 235);
 const SCALES = { knmi: [[0.1, 62, 72, 88, 0.72], [0.16, 255, 255, 255, 0.9], [0.3, 255, 255, 255, 0.93], [0.42, 172, 172, 172, 0.95], [0.85, 168, 168, 168, 0.96], [1.25, 88, 88, 88, 0.97], [2.5, 82, 82, 82, 0.97], [3.8, 255, 130, 132, 0.98], [8, 255, 124, 126, 0.98], [12, 255, 20, 14, 1], [26, 235, 0, 0, 1], [45, 40, 0, 0, 1], [100, 0, 0, 0, 1]],
@@ -292,6 +298,10 @@ function hdPoint(px, py) { // de regen op 1 plek: gemeten, daarna doorgerekend
   const u = (px - AREA.x) / AREA.w, v = (py - AREA.y) / AREA.h, ts = hdTimes(), out = [], take = (lev, x, y) => { let top = 0, n = 0; const X = Math.round(x * RW - 0.5), Y = Math.round(y * RH - 0.5); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const q = X + a, w = Y + b; if (q < 0 || w < 0 || q >= RW || w >= RH) continue; const m = mmOf(lev[w * RW + q]), k = a || b ? 1 : 4; top += m * k; n += k; } return n ? top / n : 0; };
   if (!ts.length) return out; for (const at of ts) out.push({ at, mm: take(HD.frames.get(at).lev, u, v) }); const last = ts.at(-1), f = flowFor(last), [a, b] = flowAt(f, u, v); for (let m = 5; last + m * MIN <= Date.now() + 125 * MIN; m += 5) out.push({ at: last + m * MIN, mm: take(HD.frames.get(last).lev, u - a * m / RW, v - b * m / RH) }); return out;
 }
+function euAhead(px, py) {   // regen uit het Europese beeld die naar deze plek toe trekt, gewogen naar waar hij gemeten is
+  return withE(EUE, () => { const last = hdTimes().at(-1), lev = HD.frames.get(last).lev, u = (px - AREA.x) / AREA.w, v = (py - AREA.y) / AREA.h, [a, b] = flowAt(flowFor(last), u, v), out = new Map();
+    for (let m = 5; last + m * MIN <= Date.now() + 125 * MIN; m += 5) { const ou = u - a * m / RW, ov = v - b * m / RH, x = Math.round(ou * RW - 0.5), y = Math.round(ov * RH - 0.5); out.set(last + m * MIN, x < 0 || y < 0 || x >= RW || y >= RH ? 0 : maskAt(AREA.x + ou * AREA.w, AREA.y + ov * AREA.h, 1) * MM[lev[y * RW + x]]); } return out; });
+}
 // Terugrekenen: wat over de gekozen plek trekt, ligt nu stroomopwaarts. Hoe verder weg, hoe breder de strook wordt door de onzekerheid.
 let aimKey = "", aimed = null, hit = null;
 function aimAt() { return withE(eng(), aim_); }
@@ -335,8 +345,9 @@ function drawCpu(A, B, f, back, fore, part, fade, h, w) {
   const d = cpu.d.data, kx = q / view.s / AREA.w, ky = q / view.s / AREA.h, u0 = (ux(0) - AREA.x) / AREA.w, v0 = (uy(0) - AREA.y) / AREA.h, ff = h[2] ** 2 + h[3] ** 2, spd = Math.sqrt(ff);
   const take = takeL;
   for (let j = 0, o = 0; j < ch; j++) for (let i = 0; i < cw; i++, o += 4) { d[o + 3] = 0; const u = u0 + (i + 0.5) * kx, v = v0 + (j + 0.5) * ky; if (u < 0 || v < 0 || u > 1 || v > 1) continue; const [fx, fy] = flowAt(f, u, v), x = u * RW, y = v * RH; let l = take(A, x - fx * back, y - fy * back); if (part) l += (take(B, x + fx * fore, y + fy * fore) - l) * part; if (l < 9) continue;
+    let mk = 1; if (maskMode) { mk = maskAt(AREA.x + (x - fx * back) / RW * AREA.w, AREA.y + (y - fy * back) / RH * AREA.h); if (mk < 0.004) continue; }
     const e = clamp((l - 9) / 12, 0, 1), k = clamp(Math.round((l - 20) / 235 * 255), 0, 255) * 4; let R = PAL[k], G = PAL[k + 1], Z = PAL[k + 2], al = PAL[k + 3] / 255; if (w[3]) { const dx = h[0] - x, dy = h[1] - y, s = (dx * h[2] + dy * h[3]) / ff; if (s >= w[0] && s <= w[1]) { const rr = 1.5 + 0.1 * spd * Math.max(0, s + w[2]), off = Math.hypot(dx - h[2] * s, dy - h[3] * s); if (off < rr) { const z = clamp((l - 20) / 150, 0, 1); R = mix(255, 189, z); G = mix(107, 0, z); Z = mix(178, 92, z); al = Math.max(al, 0.93); } } }
-    d[o] = R; d[o + 1] = G; d[o + 2] = Z; d[o + 3] = 255 * al * e * fade; }
+    d[o] = R; d[o + 1] = G; d[o + 2] = Z; d[o + 3] = 255 * al * e * fade * mk; }
   cpu.g.putImageData(cpu.d, 0, 0); base.setTransform(dpr * q, 0, 0, dpr * q, 0, 0); base.drawImage(cpu.c, 0, 0); world(base); return true;
 }
 let GL = null;
@@ -344,14 +355,14 @@ function startGl() {
   const c = document.createElement("canvas"), g = c.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false }); if (!g) return null;
   const sh = (type, src) => { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s)); return s; }, p = g.createProgram();
   g.attachShader(p, sh(g.VERTEX_SHADER, "attribute vec2 a;attribute vec2 f;uniform vec4 m;varying vec2 uv,fl;void main(){uv=a;fl=f;gl_Position=vec4(a*m.xy+m.zw,0.,1.);}"));
-  g.attachShader(p, sh(g.FRAGMENT_SHADER, `precision highp float;varying vec2 uv,fl;uniform sampler2D A,B,P;uniform vec4 t,h,w;uniform vec2 S;
+  g.attachShader(p, sh(g.FRAGMENT_SHADER, `precision highp float;varying vec2 uv,fl;uniform sampler2D A,B,P;uniform vec4 t,h,w,AR,KS;uniform vec3 KW;uniform vec2 S;
     float cub(sampler2D s,vec2 q){vec2 x=q*S,c=floor(x-.5)+.5,f=x-c,w0=f*(-.4+f*(.8-.4*f)),w1=1.+f*f*(-2.4+1.4*f)*1.,w3=f*f*(-.4+.4*f);w1=1.+f*f*(-2.6+1.6*f);vec2 w2=1.-w0-w1-w3,w12=w1+w2,p0=(c-1.)/S,p3=(c+2.)/S,p12=(c+w2/w12)/S;
       float r=texture2D(s,vec2(p12.x,p0.y)).r*w12.x*w0.y+texture2D(s,vec2(p0.x,p12.y)).r*w0.x*w12.y+texture2D(s,p12).r*w12.x*w12.y+texture2D(s,vec2(p3.x,p12.y)).r*w3.x*w12.y+texture2D(s,vec2(p12.x,p3.y)).r*w12.x*w3.y;
       float n=w12.x*w0.y+w0.x*w12.y+w12.x*w12.y+w3.x*w12.y+w12.x*w3.y;return clamp(r/n,0.,1.);}
-    void main(){vec2 k=fl/S,qa=uv-k*t.x,qb=uv+k*t.y,o=1.2/S;float pre=texture2D(A,qa+o).r+texture2D(A,qa-o).r+texture2D(A,qa+vec2(o.x,-o.y)).r+texture2D(A,qa+vec2(-o.x,o.y)).r+texture2D(A,qa-2.*o).r;if(t.z>0.)pre+=texture2D(B,qb+o).r+texture2D(B,qb-o).r+texture2D(B,qb+vec2(o.x,-o.y)).r+texture2D(B,qb+vec2(-o.x,o.y)).r;if(pre<.02){gl_FragColor=vec4(0.);return;}float v=mix(cub(A,qa),t.z>0.?cub(B,qb):0.,t.z);
-      if(qa.x<0.||qa.y<0.||qa.x>1.||qa.y>1.)v=0.;float e=smoothstep(.035,.085,v);vec4 c=texture2D(P,vec2(clamp((v*255.-20.)/235.,0.,1.),.5));float al=c.a*e*t.w;
+    void main(){vec2 k=fl/S,qa=uv-k*t.x,qb=uv+k*t.y,o=1.2/S;float mk=1.;if(KW.z!=0.){vec2 pw=AR.xy+qa*AR.zw,ab=KS.zw-KS.xy;float hk=clamp(dot(pw-KS.xy,ab)/dot(ab,ab),0.,1.);mk=smoothstep(KW.x,KW.y,length(pw-KS.xy-ab*hk));if(KW.z<0.)mk=1.-mk;if(mk<.004){gl_FragColor=vec4(0.);return;}}float pre=texture2D(A,qa+o).r+texture2D(A,qa-o).r+texture2D(A,qa+vec2(o.x,-o.y)).r+texture2D(A,qa+vec2(-o.x,o.y)).r+texture2D(A,qa-2.*o).r;if(t.z>0.)pre+=texture2D(B,qb+o).r+texture2D(B,qb-o).r+texture2D(B,qb+vec2(o.x,-o.y)).r+texture2D(B,qb+vec2(-o.x,o.y)).r;if(pre<.02){gl_FragColor=vec4(0.);return;}float v=mix(cub(A,qa),t.z>0.?cub(B,qb):0.,t.z);
+      if(qa.x<0.||qa.y<0.||qa.x>1.||qa.y>1.)v=0.;float e=smoothstep(.035,.085,v);vec4 c=texture2D(P,vec2(clamp((v*255.-20.)/235.,0.,1.),.5));float al=c.a*e*t.w*mk;
       if(w.w>.5){vec2 d=h.xy-uv*S;float ff=dot(h.zw,h.zw),s=dot(d,h.zw)/ff,off=length(d-h.zw*s),R=1.5+.1*sqrt(ff)*max(0.,s+w.z);float hit=step(w.x,s)*step(s,w.y)*(1.-smoothstep(R*.8,R,off));float q=clamp((v*255.-20.)/150.,0.,1.);c.rgb=mix(c.rgb,mix(vec3(1.,.42,.70),vec3(.74,0.,.36),q),hit);al=mix(al,max(al,.93*e*t.w),hit);}
-      float sh=smoothstep(.05,.2,texture2D(A,qa+vec2(-2.4,-2.4)/S).r)*.36*t.w;c.rgb+=vec3(.22,.22,.16)*pow(clamp((v*255.-20.)/235.,0.,1.),2.5);gl_FragColor=vec4(c.rgb*al,al+(1.-al)*sh);}`));
+      float sh=smoothstep(.05,.2,texture2D(A,qa+vec2(-2.4,-2.4)/S).r)*.36*t.w*mk;c.rgb+=vec3(.22,.22,.16)*pow(clamp((v*255.-20.)/235.,0.,1.),2.5);gl_FragColor=vec4(c.rgb*al,al+(1.-al)*sh);}`));
   g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); g.useProgram(p);
   const N = 2, X = (FX - 1) * N, Y = (FY - 1) * N, pos = [], idx = []; for (let j = 0; j <= Y; j++) for (let i = 0; i <= X; i++) pos.push(i / X, j / Y); for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) { const q = j * (X + 1) + i; idx.push(q, q + 1, q + X + 1, q + 1, q + X + 2, q + X + 1); }
   const vb = g.createBuffer(), fb = g.createBuffer(), ib = g.createBuffer(), a = g.getAttribLocation(p, "a"), f = g.getAttribLocation(p, "f"), U = n => g.getUniformLocation(p, n);
@@ -359,7 +370,7 @@ function startGl() {
   const tex = (unit, w, h, fmt, data) => { const t = g.createTexture(); g.activeTexture(g.TEXTURE0 + unit); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_ALIGNMENT, 1); g.texImage2D(g.TEXTURE_2D, 0, fmt, w, h, 0, fmt, g.UNSIGNED_BYTE, data); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); return t; };
   tex(2, 256, 1, g.RGBA, PAL); g.uniform1i(U("A"), 0); g.uniform1i(U("B"), 1); g.uniform1i(U("P"), 2); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ZERO);
   c.addEventListener("webglcontextlost", e => { e.preventDefault(); GL = null; for (const E of [NLE, EUE]) E.HD.frames.forEach(f => f.tex = null); setTimeout(() => { try { GL = startGl(); } catch {} dirty = true; }, 500); });
-  return { c, g, tex, fb, f, S: U("S"), m: U("m"), t: U("t"), h: U("h"), w: U("w"), count: idx.length, X, Y, was: null };
+  return { c, g, tex, fb, f, S: U("S"), AR: U("AR"), KS: U("KS"), KW: U("KW"), m: U("m"), t: U("t"), h: U("h"), w: U("w"), count: idx.length, X, Y, was: null };
 }
 function drawHd(when) {
   const ts = hdTimes(), last = ts.at(-1); if (!ts.length || when < ts[0] - (HD.early ?? 6) * MIN || when > last + 135 * MIN) return false; let a, b; const early = Math.min(0, when - ts[0]) / MIN;   // voor het eerste beeld: terugrekenen
@@ -370,8 +381,8 @@ function drawHd(when) {
   const { g } = GL;
   for (const [unit, x] of [[0, a], [1, b]]) { const q = HD.frames.get(x); g.activeTexture(g.TEXTURE0 + unit); if (q.tex) g.bindTexture(g.TEXTURE_2D, q.tex); else q.tex = GL.tex(unit, RW, RH, g.LUMINANCE, q.lev); }
   if (GL.was !== f) { const v = new Float32Array((GL.X + 1) * (GL.Y + 1) * 2); let n = 0; for (let j = 0; j <= GL.Y; j++) for (let i = 0; i <= GL.X; i++) { const [p, q] = flowAt(f, i / GL.X, j / GL.Y); v[n++] = p; v[n++] = q; } g.bindBuffer(g.ARRAY_BUFFER, GL.fb); g.bufferData(g.ARRAY_BUFFER, v, g.DYNAMIC_DRAW); g.vertexAttribPointer(GL.f, 2, g.FLOAT, false, 0, 0); GL.was = f; }
-  const cw = Math.round(W * dpr), ch = Math.round(H * dpr), q = CURE === EUE ? 0.5 : 1, vw = Math.round(cw * q), vh = Math.round(ch * q); if (GL.c.width !== cw || GL.c.height !== ch) { GL.c.width = cw; GL.c.height = ch; } g.viewport(0, 0, vw, vh);   // Europa op halve scherpte: het beeld is daar grover g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
-  g.uniform4f(GL.m, AREA.w * view.s / W * 2, -AREA.h * view.s / H * 2, sx(AREA.x) / W * 2 - 1, 1 - sy(AREA.y) / H * 2); g.uniform2f(GL.S, RW, RH); g.uniform4f(GL.t, ahead || early || part * gap, (1 - part) * gap, ahead ? 0 : part, 1 - 0.3 * clamp(ahead / 120, 0, 1));
+  const cw = Math.round(W * dpr), ch = Math.round(H * dpr), q = CURE === EUE ? 0.5 : 1, vw = Math.round(cw * q), vh = Math.round(ch * q); if (GL.c.width !== cw || GL.c.height !== ch) { GL.c.width = cw; GL.c.height = ch; } g.viewport(0, 0, vw, vh); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+  g.uniform4f(GL.m, AREA.w * view.s / W * 2, -AREA.h * view.s / H * 2, sx(AREA.x) / W * 2 - 1, 1 - sy(AREA.y) / H * 2); g.uniform2f(GL.S, RW, RH); g.uniform4f(GL.AR, AREA.x, AREA.y, AREA.w, AREA.h); g.uniform4f(GL.KS, RAD[0][0], RAD[0][1], RAD[1][0], RAD[1][1]); g.uniform3f(GL.KW, ...maskR(maskMode), maskMode); g.uniform4f(GL.t, ahead || early || part * gap, (1 - part) * gap, ahead ? 0 : part, 1 - 0.3 * clamp(ahead / 120, 0, 1));
   g.uniform4f(GL.h, ...H4); g.uniform4f(GL.w, ...W4); g.drawElements(g.TRIANGLES, GL.count, g.UNSIGNED_SHORT, 0); base.setTransform(1, 0, 0, 1, 0, 0); base.drawImage(GL.c, 0, ch - vh, vw, vh, 0, 0, cw, ch); world(base); return true;
 }
 async function loadKnmi() {
@@ -401,7 +412,7 @@ let series = [], seriesRun = 0;
 const leaves = (o, out = []) => { for (const [k, v] of Object.entries(o ?? {})) if (v && typeof v === "object") leaves(v, out); else if (/^\d{4}-\d\d-\d\dT/.test(k)) out.push({ at: Date.parse(k), mm: Math.max(0, parseFloat(v) || 0) }); return out; };
 async function ask(src, a, b) { const mx = (pick.x / 64000) * ROUND, my = (0.5 - (pick.y + 20000) / 64000) * ROUND, d = 750, r = await fetch(`${src.url}&REQUEST=GetFeatureInfo&LAYERS=${src.layer}&QUERY_LAYERS=${src.layer}&CRS=EPSG:3857&BBOX=${[mx - d, my - d, mx + d, my + d].map(Math.round)}&WIDTH=3&HEIGHT=3&I=1&J=1&INFO_FORMAT=application/json&TIME=${iso(a)}/${iso(b)}`); if (!r.ok) throw new Error("HTTP " + r.status); return leaves(await r.json()); }
 async function loadSeries() {
-  const run = ++seriesRun, last = five(now); series = []; if (demo) return; const E = eng(); if (E.HD.on) { series = withE(E, () => hdPoint(pick.x, pick.y)); findHit(); strip(); summary(); renderChips(); dirty = true; return; }
+  const run = ++seriesRun, last = five(now); series = []; if (demo) return; const E = eng(); if (E.HD.on) { series = withE(E, () => hdPoint(pick.x, pick.y)); if (E === NLE && EUE.HD.on) { const far = euAhead(pick.x, pick.y); for (const p of series) { const v = far.get(p.at); if (v > p.mm && p.at > Date.now()) p.mm = v; } } findHit(); strip(); summary(); renderChips(); dirty = true; return; }
   const quarter = fetch(`https://api.open-meteo.com/v1/forecast?latitude=${toLat(pick.y).toFixed(3)}&longitude=${toLon(pick.x).toFixed(3)}&minutely_15=precipitation&past_minutely_15=10&forecast_minutely_15=12&timeformat=unixtime`).then(r => r.json()).then(d => d.minutely_15.time.map((s, i) => ({ at: s * 1000 - 7.5 * MIN, mm: (d.minutely_15.precipitation[i] ?? 0) * 4 }))).catch(() => []);
   const [q, a, b] = await Promise.all([quarter, seen.size ? ask(SEEN, last - PAST * MIN, Math.max(...seen.keys())).catch(() => []) : [], ahead.size || seen.size ? ask(NEXT, last, last + 105 * MIN).catch(() => []) : []]);
   if (run !== seriesRun) return; const end = a.length ? Math.max(...a.map(p => p.at)) : 0, far = b.length ? Math.max(...b.map(p => p.at)) : 0;
@@ -489,10 +500,10 @@ function drawBase() {
   if (model) {
     const m = active(), lay = name => g.drawImage(paint(name, t, m), m.box.x, m.box.y, m.box.w, m.box.h);
     if (on.temp && !fake) { g.globalAlpha = 1 - 0.35 * lightness; lay("temp"); g.globalAlpha = 1; } if (on.risk && !fake) { g.globalAlpha = 0.85; lay("risk"); g.globalAlpha = 1; } if (on.cloud && !fake && mode !== "radar") lay("cloud");
-    if (on.rain) { const v = viewBox(), k = knmi(t), eu = euAt(t) && !(k?.hd && [[v.x, v.y], [v.x + v.w, v.y], [v.x, v.y + v.h], [v.x + v.w, v.y + v.h]].every(c => inK(...c))), f = k || eu ? null : measured(); let far = null; frame_ = null;
-      if (eu) { g.save(); if (k?.hd) g.clip(OUTK, "evenodd"); withE(EUE, () => drawHd(t)); g.restore(); far = frame_; frame_ = null; }
+    if (on.rain) { const v = viewBox(), k = knmi(t), eu = euAt(t) && !(k?.hd && t <= now + 2 * MIN && [[v.x, v.y], [v.x + v.w, v.y], [v.x, v.y + v.h], [v.x + v.w, v.y + v.h]].every(c => inK(...c, KR * 0.55))), f = k || eu ? null : measured(); let far = null; frame_ = null;
+      if (eu) { maskMode = k?.hd ? 1 : 0; withE(EUE, () => drawHd(t)); maskMode = 0; far = frame_; frame_ = null; }
       g.globalAlpha = 0.93;
-      if (k?.hd) { g.globalAlpha = 1; g.save(); if (eu) g.clip(KPATH); drawHd(t); g.restore(); frame_ ??= far; drawOutline(g); } else if (eu) { frame_ = far; drawOutline(g); } else if (k) { g.imageSmoothingEnabled = view.s < 1.6; g.drawImage(k.im, AREA.x, AREA.y, AREA.w, AREA.h); g.imageSmoothingEnabled = true; } else if (f) f.img.forEach(({ im, i, j }) => g.drawImage(im, i * 1000, j * 1000, 1000, 1000)); else if (!fake) lay("rain"); g.globalAlpha = 1; }
+      if (k?.hd) { g.globalAlpha = 1; maskMode = eu ? -1 : 0; drawHd(t); maskMode = 0; frame_ ??= far; drawOutline(g); } else if (eu) { frame_ = far; drawOutline(g); } else if (k) { g.imageSmoothingEnabled = view.s < 1.6; g.drawImage(k.im, AREA.x, AREA.y, AREA.w, AREA.h); g.imageSmoothingEnabled = true; } else if (f) f.img.forEach(({ im, i, j }) => g.drawImage(im, i * 1000, j * 1000, 1000, 1000)); else if (!fake) lay("rain"); g.globalAlpha = 1; }
   }
   g.lineJoin = "round"; g.lineWidth = 1 / view.s; g.strokeStyle = satShown ? "#ffffff66" : skin.edge + "90"; NEAR.forEach(p => g.stroke(p)); g.stroke(EULINE); g.globalAlpha = 1 - lightness; g.lineWidth = (satShown ? 1.2 : 1.6) / view.s; g.strokeStyle = satShown ? "#ffffffb0" : skin.edge; g.stroke(NL); g.lineWidth = 1 / view.s; g.stroke(LAKE); g.globalAlpha = 1;
 }
@@ -628,7 +639,7 @@ function strip() {
 function summary() {
   const el = $("sum"), info = $("aim"); info.textContent = ""; if (demo) return void (el.textContent = ""); const wet = p => p.mm >= 0.1, a = Date.now(), next = series.filter(p => p.at > a - 5 * MIN && p.at <= a + 110 * MIN); if (next.length < 4) return void (el.textContent = "");
   const heavy = mm => mm >= 7 ? "zware buien" : mm >= 2.5 ? "stevige regen" : mm >= 0.7 ? "regen" : "lichte regen", i = next.findIndex(wet), peak = list => heavy(Math.max(...list.map(p => p.mm)));
-  if (eng().HD.on && i !== 0 && i !== 1) {
+  if (eng().HD.on && i !== 0 && i !== 1 && (hit || i < 0)) {
     if (!hit) return void (el.textContent = "De komende 2 uur waarschijnlijk droog"); const c = five(hit.at + 2.5 * MIN), pct = Math.round(hit.p * 20) * 5, soon = hit.from - now < 6 * MIN, off = clamp(Math.round((hit.at - now) / MIN * 0.15 / 5) * 5, 5, 20), what = heavy(hit.mm), big = v => v[0].toUpperCase() + v.slice(1);
     const mins = Math.round((c - now) / MIN / 5) * 5, over = mins >= 60 ? ", over " + Math.floor(mins / 60) + " u" + (mins % 60 ? " " + mins % 60 : "") : mins >= 10 ? ", over " + mins + " min" : ""; el.textContent = (pct >= 60 ? big(what) : pct + "% kans op " + what) + (soon ? " elk moment" : " rond " + clock(c) + over); info.append(document.createElement("i"), `Het deel in het roze kader raakt ${pick.name === "Mijn locatie" ? "jou" : pick.name.replace(/^Bij /, "")} mogelijk. ` + (hit.km > 3 ? `Nu ${Math.round(hit.km)} km weg, uit ${hit.side}, ${Math.round(hit.kmh / 5) * 5} km/u.` : `Uit ${hit.side}, ${Math.round(hit.kmh / 5) * 5} km/u.`) + ` Marge ${off} min.` + (hit.trend > 0 ? " Dat deel wordt sterker." : hit.trend < 0 ? " Dat deel zwakt af." : "")); return; }
   if (i < 0) return void (el.textContent = "De komende " + (next.at(-1).at - a > 95 * MIN ? "2 uur" : "anderhalf uur") + " blijft het droog");
