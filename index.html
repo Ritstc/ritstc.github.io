@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Weerkaart</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#c3d9e4">
+<meta name="theme-color" content="#14212a">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -126,7 +126,9 @@ $("layers").onclick = e => { const b = e.target.closest("button"); if (!b) retur
 
 // Dag en nacht: vanzelf naar de stand van de zon, of vast gekozen
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-const SKIN = { day: { sea: "#c3d9e4", near: "#e3e4d8", nl: "#f5f3e8", edge: "#7f8f80", river: "#a5c7d8", prov: "#cfd0bf" }, night: { sea: "#0c1f2b", near: "#17272d", nl: "#22363b", edge: "#7d9a9d", river: "#24506a", prov: "#3a5257" } };
+const SKIN = { day: { sea: "#4c86b3", near: "#84a868", nl: "#9aba78", edge: "#334a2b", river: "#4c86b3", prov: "#7b9d60" }, night: { sea: "#122a44", near: "#263f2f", nl: "#2f4d38", edge: "#8fb096", river: "#1e4a6c", prov: "#42624a" } };
+// Onder het satellietbeeld: iets diepere kleuren. Het beeld wordt er als licht overheen gelegd, dus helder land blijft groen, zee blauw en wolken wit.
+const SATSKIN = { day: { sea: "#1b4a7a", near: "#33582e", nl: "#375e31" }, night: { sea: "#0f2f50", near: "#274627", nl: "#2b4c2a" } };
 let look = store.get("thema", "auto"), night = false, skin = SKIN.day;
 const sunUp = (ms, lat, lon) => { const d = ms / 86400000 + 2440587.5 - 2451545, g = (357.529 + 0.98560028 * d) * Math.PI / 180, L = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * Math.PI / 180, e = 0.40909, dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), h = (280.46062 + 360.98564737 * d + lon) * Math.PI / 180 - ra, f = lat * Math.PI / 180; return Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(h) > -0.0145; };
 const MOON = '<svg class="ic" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/></svg>', SUN = '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>', AUTO = '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/></svg>';
@@ -455,7 +457,10 @@ const NLSAT = new Map(), satW = new Map(); let satShown = false, darkMap = false
 function satLoad(at, wide) { const sat = wide ? satW : NLSAT; let q = sat.get(at); if (q) return q; q = { ok: false }; sat.set(at, q); const im = new Image(); im.onload = () => { q.ok = true; q.im = im; dirty = true; }; im.onerror = () => { q.bad = true; }; im.src = (wide ? EUMW + "&layers=mtg_fd:rgb_geocolour&format=image/jpeg&width=1024&height=1024" : EUM + "&layers=mtg_fd:rgb_geocolour&format=image/jpeg&width=900&height=979") + "&time=" + iso(at); if (sat.size > 30) for (const k of sat.keys()) { if (sat.size > 24) sat.delete(k); } return q; }
 function satAt(when, wide) { const sat = wide ? satW : NLSAT, ten = 10 * MIN, at = Math.floor(Math.min(when, Date.now() - 20 * MIN) / ten) * ten, q = satLoad(at, wide); if (q.ok) return q.im; let best = null, gap = 45 * MIN; for (const [k, v] of sat) if (v.ok && Math.abs(k - at) < gap) { gap = Math.abs(k - at); best = v.im; } return best; }   // nooit een beeld zonder tijd: dat is bij EUMETSAT een oud beeld
 const satOn = () => on.cloud && mode === "radar" && !demo;
-function drawSat(g) { satShown = false; if (satOn()) { const inF = holds(FULL, viewBox()), far = !inF && satAt(t, true), im = (inF || view.s > 0.2) && satAt(t, false); if (far) { g.drawImage(far, ROOM.x, ROOM.y, ROOM.w, ROOM.h); satShown = true; } if (im && (inF || far)) { g.drawImage(im, FULL.x, FULL.y, FULL.w, FULL.h); satShown = true; } } darkMap = night || satShown; document.documentElement.toggleAttribute("data-dm", darkMap); }
+const NOTFULL = new Path2D(); NOTFULL.rect(ROOM.x - 2000, ROOM.y - 2000, ROOM.w + 4000, ROOM.h + 4000); NOTFULL.rect(FULL.x, FULL.y, FULL.w, FULL.h);
+function drawSat(g) { satShown = false; if (satOn()) { const inF = holds(FULL, viewBox()), far = !inF && satAt(t, true), im = (inF || view.s > 0.2) && satAt(t, false), near = im && (inF || far); g.save(); g.globalCompositeOperation = "screen";
+    if (far) { if (near) { g.save(); g.clip(NOTFULL, "evenodd"); } g.drawImage(far, ROOM.x, ROOM.y, ROOM.w, ROOM.h); if (near) g.restore(); satShown = true; } if (near) { g.drawImage(im, FULL.x, FULL.y, FULL.w, FULL.h); satShown = true; } g.restore(); }
+  darkMap = night || satShown; document.documentElement.toggleAttribute("data-dm", darkMap); }
 function satWarm() { const ten = 10 * MIN, last = Math.floor((Date.now() - 20 * MIN) / ten) * ten; for (let k = 0; k <= PAST / 10; k++) setTimeout(() => satOn() && (holds(FULL, viewBox()) ? satLoad(last - k * ten, false) : k < 4 && satLoad(last - k * ten, true)), 400 + k * 350); }
 
 const base = $("base").getContext("2d"), windG = $("wind").getContext("2d"), top_ = $("top").getContext("2d"), NL = new Path2D(GEO.nl), NEAR = GEO.near.map(s => new Path2D(s)), EULAND = new Path2D(GEO.eu.land), EULINE = new Path2D(GEO.eu.lines), LAKE = new Path2D(GEO.lake), RIVER = new Path2D(GEO.river), PROV = new Path2D(GEO.prov);
@@ -467,7 +472,7 @@ const tileOf = (z, x, y, load) => { const id = z + "/" + x + "/" + y; let k = ti
 function drawTiles(g) {
   const fade = satShown ? clamp((view.s - 1.7) / 1.4, 0, 0.84) : clamp((view.s - 0.72) / 0.5, 0, 1); if (!fade) { lightness = 0; return; }
   const z = clamp(Math.round(Math.log2(view.s * 1000 / 256) + 6 + (dpr > 1.4 ? 0.6 : 0)), 7, 14), n = 2 ** (z - 6), size = 1000 / n, v = viewBox(), at = (u, o) => Math.floor((u / 1000 + o) * n), x0 = at(Math.max(v.x, 480), 32), x1 = at(Math.min(v.x + v.w, 1300), 32), y0 = at(Math.max(v.y, 560), 20), y1 = at(Math.min(v.y + v.h, 1540), 20);
-  let all = 0, ok = 0; g.globalAlpha = fade;
+  let all = 0, ok = 0; g.globalAlpha = fade * 0.6;   // de detailkaart half doorzichtig: het groen en blauw blijven erdoorheen te zien
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const wx = x * size - 32000, wy = y * size - 20000, k = tileOf(z, x, y, true); all++; if (k.ok) { ok++; g.drawImage(darkMap ? k.dark : k.im, wx, wy, size * 1.002, size * 1.002); continue; }
     for (let up = 1; up < 5 && z - up >= 7; up++) { const m = 2 ** up, q = tileOf(z - up, Math.floor(x / m), Math.floor(y / m), false); if (q?.ok) { ok++; const w = 256 / m; g.drawImage(darkMap ? q.dark : q.im, (x % m) * w, (y % m) * w, w, w, wx, wy, size, size); break; } } }
   g.globalAlpha = 1; lightness = all ? fade * ok / all : 0;
@@ -478,8 +483,8 @@ const world = g => g.setTransform(view.s * dpr, 0, 0, view.s * dpr, (W / 2 - vie
 const measured = () => { const l = radar.at(-1); if (demo || !l || t > l.at + 5 * MIN || t < radar[0].at - 6 * MIN) return null; const f = radar.reduce((a, b) => Math.abs(b.at - t) < Math.abs(a.at - t) ? b : a); return f.img?.every(p => p.im.ok) ? f : null; };
 
 function drawBase() {
-  const g = base; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = skin.sea; g.fillRect(0, 0, W * dpr, H * dpr); world(g); NLE.HD.cur = EUE.HD.cur = null;
-  g.fillStyle = skin.near; g.fill(EULAND); NEAR.forEach(p => g.fill(p)); g.fillStyle = skin.nl; g.fill(NL); g.fillStyle = skin.sea; g.fill(LAKE); g.lineJoin = g.lineCap = "round"; drawSat(g); g.lineWidth = 0.9 / view.s; g.strokeStyle = satShown ? "#ffffff38" : skin.prov; g.stroke(PROV); if (!satShown) { g.lineWidth = 1.7 / view.s; g.strokeStyle = skin.river; g.stroke(RIVER); } drawTiles(g);
+  const g = base, land = satOn() ? SATSKIN[night ? "night" : "day"] : skin; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = land.sea; g.fillRect(0, 0, W * dpr, H * dpr); world(g); NLE.HD.cur = EUE.HD.cur = null;
+  g.fillStyle = land.near; g.fill(EULAND); NEAR.forEach(p => g.fill(p)); g.fillStyle = land.nl; g.fill(NL); g.fillStyle = land.sea; g.fill(LAKE); g.lineJoin = g.lineCap = "round"; drawSat(g); g.lineWidth = 0.9 / view.s; g.strokeStyle = satShown ? "#ffffff38" : skin.prov; g.stroke(PROV); if (!satShown) { g.lineWidth = 1.7 / view.s; g.strokeStyle = skin.river; g.stroke(RIVER); } drawTiles(g);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   if (model) {
     const m = active(), lay = name => g.drawImage(paint(name, t, m), m.box.x, m.box.y, m.box.w, m.box.h);
@@ -540,10 +545,12 @@ function strikesOf(q) {   // 1 inslag per aaneengesloten flitsgebied (bij een gr
   return out;
 }
 function bolt(g, x, y, s, age, k, p, alpha) {   // p: voortgang van de inslag, 1 = in rust
-  const hot = p < 1, e = 1 - (1 - p) ** 3, size = (age < 5 ? k : age < 12 ? k * 0.85 : k * 0.72) * (hot ? 1 + 1.4 * (1 - e) : 1);
-  if (hot) { const r = 34 * k * (0.6 + e), glow = g.createRadialGradient(x, y, 0, x, y, r); glow.addColorStop(0, `rgba(255,255,235,${0.85 * (1 - e)})`); glow.addColorStop(0.4, `rgba(255,232,120,${0.4 * (1 - e)})`); glow.addColorStop(1, "rgba(255,220,90,0)"); g.globalAlpha = alpha; g.fillStyle = glow; g.fillRect(x - r, y - r, 2 * r, 2 * r);
-    g.beginPath(); g.arc(x, y, 5 + 30 * k * e, 0, 7); g.lineWidth = 1.4; g.strokeStyle = `rgba(255,240,170,${0.75 * (1 - e)})`; g.stroke(); }
-  g.globalAlpha = alpha; g.save(); g.translate(x, y); g.rotate(s.turn); g.scale(size * s.flip, size); g.lineWidth = 2.2 / size; g.strokeStyle = "#160c2ed0"; g.stroke(BOLT); g.fillStyle = hot && p < 0.22 ? "#fff" : liColor(age); g.fill(BOLT); g.restore();
+  const hot = p < 1, e = 1 - (1 - p) ** 3, size = (age < 5 ? k * 1.1 : age < 12 ? k * 0.9 : k * 0.75) * (hot ? 1 + 2.1 * (1 - e) : 1);
+  if (hot) { const r = 64 * k * (0.55 + e), glow = g.createRadialGradient(x, y, 0, x, y, r); glow.addColorStop(0, `rgba(255,255,240,${0.95 * (1 - e)})`); glow.addColorStop(0.3, `rgba(255,236,130,${0.5 * (1 - e)})`); glow.addColorStop(0.65, `rgba(190,160,255,${0.2 * (1 - e)})`); glow.addColorStop(1, "rgba(190,160,255,0)"); g.globalAlpha = alpha; g.fillStyle = glow; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    if (p < 0.5) { const a = 1 - p / 0.5, top = 96 * k + 24, lean = s.flip * 20 * k; g.beginPath(); g.moveTo(x + lean, y - top); for (let i = 1; i <= 6; i++) { const f = i / 6; g.lineTo(x + lean * (1 - f) + (i < 6 ? (rnd(s.x, i, 1) - 0.5) * 26 * k : 0), y - top * (1 - f)); }   // de schicht uit de lucht, met een zijtak
+      g.moveTo(x + lean * 0.5, y - top * 0.5); g.lineTo(x + lean * 0.5 - s.flip * 22 * k, y - top * 0.28); g.lineJoin = g.lineCap = "round"; g.lineWidth = 7; g.strokeStyle = `rgba(255,232,140,${0.32 * a})`; g.stroke(); g.lineWidth = 2; g.strokeStyle = `rgba(255,255,255,${a})`; g.stroke(); }
+    for (const d of [0, 0.22]) { const q = clamp((e - d) / (1 - d), 0, 1); if (!q) continue; g.beginPath(); g.arc(x, y, 6 + 54 * k * q, 0, 7); g.lineWidth = d ? 1.2 : 2; g.strokeStyle = `rgba(255,240,170,${(d ? 0.5 : 0.8) * (1 - q)})`; g.stroke(); } }
+  g.globalAlpha = alpha; g.save(); g.translate(x, y); g.rotate(s.turn); g.scale(size * s.flip, size); g.lineWidth = 2.2 / size; g.strokeStyle = "#160c2ed0"; g.stroke(BOLT); g.fillStyle = hot && p < 0.25 ? "#fff" : liColor(age); g.fill(BOLT); g.restore();
 }
 function spark(g, x, y, age, alpha) { const r = age < 60 ? 2.5 : 2; g.globalAlpha = alpha; g.beginPath(); g.arc(x, y, r + 1.1, 0, 7); g.fillStyle = "#120a26b8"; g.fill(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = liColor(age); g.fill(); }
 let liPrev = 0, liGhost = null;
@@ -556,7 +563,7 @@ function drawLi(g, ms) {
   liPrev = t;
   const k = clamp(0.3 + 0.07 * view.s, 0.32, 0.55), bolts = new Set(), dots = new Set();
   const pass = (until, alpha) => { for (let i = all.length - 1; i >= 0; i--) { const s = all[i]; if (s.at > until || s.at < start - 10 * MIN) continue; const x = sx(s.x), y = sy(s.y); if (x < -20 || y < 56 || x > W + 20 || y > H + 20) continue;
-      const age = (until - s.at) / MIN, p = alpha < 1 ? 1 : s.fx && ms - s.fx < 900 ? (ms - s.fx) / 900 : 1, cell = Math.round(x / 24) + "," + Math.round(y / 24);
+      const age = (until - s.at) / MIN, p = alpha < 1 ? 1 : s.fx && ms - s.fx < 1500 ? (ms - s.fx) / 1500 : 1, cell = Math.round(x / 24) + "," + Math.round(y / 24);
       if (age < 25 || p < 1) { if (bolts.has(cell) && p === 1) continue; bolts.add(cell); bolt(g, x, y, s, age, k, p, alpha); }
       else { const id = Math.round(x / 8) + "," + Math.round(y / 8); if (dots.has(id) || bolts.has(cell)) continue; dots.add(id); spark(g, x, y, age, alpha); } } };
   if (liGhost) { const a = 1 - (ms - liGhost.ms) / 900; if (a <= 0) liGhost = null; else { pass(liGhost.t, a); bolts.clear(); dots.clear(); } }
