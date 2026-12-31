@@ -103,7 +103,7 @@ html:not([data-dm]) #when,html:not([data-dm]) #when small{color:#14231f;text-sha
     <p id="kleur">Kleuren van de regen: <button data-c="knmi">zoals KNMI</button><button data-c="eigen">blauw</button></p>
     <p id="beeld">Beeld: <button data-b="auto">automatisch</button><button data-b="scherp">scherp</button><button data-b="zuinig">zuinig</button></p>
     <div id="legend"><i></i><span>0,1</span><span>1</span><span>10</span><span>100 mm/u</span></div>
-    <p>Gemeten radar: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0), hier vloeiend getekend. Bij het afspelen staat de film even stil op de laatste meting; alles daarna is berekend. De komende 2 uur berekent deze kaart zelf uit de beweging van de buien; daarna gaat de tijdlijn over op het weermodel (Open-Meteo), tot 24 uur vooruit. Dat deel is grover en minder zeker (boven Nederland een punt per 23 km): de balkjes zijn daar lichter en de regen is op de kaart blauw getekend. Het roze kader omlijnt het deel dat de gekozen plaats kan raken; het ballonnetje bij je plaats geeft de tijd en de kans; het percentage is het natte deel van de strook die eroverheen trekt. Ziet het KNMI-beeld de komende 2 uur niets, dan kijkt het kader met het Europese beeld tot 4 uur vooruit. Buiten Nederland: gemeten radar van <a href="https://www.rainviewer.com/">RainViewer</a> (afgelopen 2 uur), door deze kaart op dezelfde manier doorgerekend. Laag Kans: waar het weermodel onweer mogelijk maakt, uit onstabiele lucht (CAPE, en waar het model die geeft de lifted index) samen met verwachte buien; een warme laag die buien tegenhoudt (CIN) verlaagt de kans; geel is een kleine kans, oranje matig, rood en paars groot. Schuif de tijd naar later om het te zien verschuiven. Bliksem (gemeten vanuit de ruimte): elke inslag verschijnt op zijn beurt en blijft staan tot de film opnieuw begint; geel is net, daarna oranje, rood en paars. Trend: pijltjes net buiten de rand van de bui. Oranje omhoog is sterker dan een kwartier eerder, wit omlaag is zwakker (dubbel: verdubbeld of gehalveerd). Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
+    <p>Gemeten radar: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0), hier vloeiend getekend. Bij het afspelen staat de film even stil op de laatste meting; alles daarna is berekend. De komende 2 uur berekent deze kaart zelf uit de beweging van de buien; daarna gaat de tijdlijn over op het weermodel (Open-Meteo), tot 24 uur vooruit. Dat deel is grover en minder zeker (boven Nederland een punt per 27 km): de balkjes zijn daar lichter en de regen is op de kaart blauw getekend. Het roze kader omlijnt het deel dat de gekozen plaats kan raken; het ballonnetje naast je plaats geeft de tijd en de kans, en het lijntje wijst het deel van de bui aan dat eraan komt; het percentage is het natte deel van de strook die eroverheen trekt. Ziet het KNMI-beeld de komende 2 uur niets, dan kijkt het kader met het Europese beeld tot 4 uur vooruit. Buiten Nederland: gemeten radar van <a href="https://www.rainviewer.com/">RainViewer</a> (afgelopen 2 uur), door deze kaart op dezelfde manier doorgerekend. Laag Kans: waar het weermodel onweer mogelijk maakt, uit onstabiele lucht (CAPE, en waar het model die geeft de lifted index) samen met verwachte buien; een warme laag die buien tegenhoudt (CIN) verlaagt de kans; geel is een kleine kans, oranje matig, rood en paars groot. Schuif de tijd naar later om het te zien verschuiven. Bliksem (gemeten vanuit de ruimte): elke inslag verschijnt op zijn beurt en blijft staan tot de film opnieuw begint; geel is net, daarna oranje, rood en paars. Trend: pijltjes net buiten de rand van de bui. Oranje omhoog is sterker dan een kwartier eerder, wit omlaag is zwakker (dubbel: verdubbeld of gehalveerd). Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
     <p>Satelliet en bliksem vanuit de ruimte: <a href="https://view.eumetsat.int/">EUMETSAT</a> (Meteosat-12, GeoColour met nachtkaart van NASA). <span id="listat"></span></p>
     <p><a href="https://cdn.knmi.nl/knmi/map/page/weer/actueel-weer/neerslagradar/WWWRADARLGT_loop.gif">Gemeten blikseminslagen bij het KNMI</a></p></details>
 </section>
@@ -172,16 +172,18 @@ const pack = (box, times, get) => { // get(punt, uur) geeft [temp, mm, wolken, u
   times.forEach((_, h) => { const a = FIELDS.map(() => new Float32Array(n)); for (let p = 0; p < n; p++) get(p, h).forEach((v, k) => a[k][p] = v ?? 0); FIELDS.forEach((k, i) => m[k][h] = a[i]); });
   return m; };
 try { localStorage.removeItem("weer3"); localStorage.removeItem("weer3e"); } catch {}
+let staleAt = 0;   // staat op de tijd van het bewaarde model als een nieuwer ophalen niet lukte
 async function loadModel(box) {
-  const key = box === ROOM ? "weer4e" : "weer4", whole = box === FULL || box === ROOM, points = gridOf(box); let raw = null;
-  if (whole) try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.at < 30 * MIN) raw = c.d; } catch {}
-  if (!raw) {
+  const key = box === ROOM ? "weer4e" : "weer4", whole = box === FULL || box === ROOM, points = gridOf(box); let raw = null, old = null;
+  if (whole) try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.at < 30 * MIN) raw = c.d; else if (c && Date.now() - c.at < 6 * HOUR) old = c; } catch {}
+  if (box === FULL) staleAt = 0;
+  if (!raw) try {
     const url = "https://api.open-meteo.com/v1/forecast?latitude=" + points.map(p => toLat(p.y).toFixed(whole ? 2 : 3)) + "&longitude=" + points.map(p => toLon(p.x).toFixed(whole ? 2 : 3)) + "&hourly=temperature_2m,precipitation,cloud_cover,wind_speed_10m,wind_direction_10m,weather_code,cape,convective_inhibition,lifted_index&past_hours=3&forecast_hours=26&timeformat=unixtime";
     const r = await fetch(url); if (!r.ok) throw new Error("HTTP " + r.status);
     raw = (await r.json()).map(d => { const h = d.hourly; return [h.time, h.temperature_2m, h.precipitation, h.cloud_cover, h.wind_speed_10m, h.wind_direction_10m, h.weather_code, h.cape, h.convective_inhibition, h.lifted_index]; });
     raw.forEach((p, i) => { if (i) p[0] = 0; });
     if (whole) try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), d: raw })); } catch {}
-  }
+  } catch (e) { if (!old) throw e; console.warn(e); raw = old.d; if (box === FULL) staleAt = old.at; }   // het model weigert (bijvoorbeeld te veel verzoeken): dan het laatst bewaarde, tot 6 uur oud
   return pack(box, raw[0][0].map(s => s * 1000), (p, h) => { const d = raw[p], a = (d[5][h] ?? 0) * Math.PI / 180, s = d[4][h] ?? 0; return [d[1][h], d[2][h], d[3][h], -Math.sin(a) * s, Math.cos(a) * s, d[6][h], d[7][h], Math.abs(d[8]?.[h] ?? 0), d[9]?.[h] ?? 99]; });
 }
 // Ingezoomd: een fijner rooster voor wat er in beeld is.
@@ -291,7 +293,7 @@ function chev(g, x, y, d, fade, k = 1) { const up = d > 0 ? -1 : 1; g.globalAlph
 // De trend staat niet op de bui maar ernaast: alleen pijltjes, net buiten de rand van de bui. Zo blijft de bui zelf vrij.
 let trendArt = null;
 function trendBuild() {
-  trendArt = null; if (!on.grow || !on.rain || demo || !W) return; const up = new Path2D(), down = new Path2D(), cand = [], both = NLE.HD.cur && EUE.HD.cur, px = [8, 10, 12][eco], step = px / view.s, x0 = ux(0), y0 = uy(60), nx = Math.ceil(W / px) + 2, ny = Math.ceil((H - 60) / px) + 2; let fade = 0;
+  trendArt = null; if (!on.grow || !on.rain || demo || !W || H < 140) return; const up = new Path2D(), down = new Path2D(), cand = [], both = NLE.HD.cur && EUE.HD.cur, px = [8, 10, 12][eco], step = px / view.s, x0 = ux(0), y0 = uy(60), nx = Math.ceil(W / px) + 2, ny = Math.ceil((H - 60) / px) + 2; let fade = 0;
   for (const E of [EUE, NLE]) if (E.HD.cur) withE(E, () => { const mins = (t - hdTimes().at(-1)) / MIN; if (mins < -12 || mins > 80) return; const T = trend(); if (!T.list.length) return; const least = E === EUE ? 0.75 : 0.5, cell = AREA.w / RW, map = new Map();
     for (const p of T.list) if (Math.abs(p.d) >= least) map.set(Math.floor((p.x + p.fx * mins) / 6) * 4096 + Math.floor((p.y + p.fy * mins) / 6), p.d); if (!map.size) return;
     const dAt = (wx, wy) => { const cx = Math.floor((wx - AREA.x) / cell / 6), cy = Math.floor((wy - AREA.y) / cell / 6); let best = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const d = map.get((cx + i) * 4096 + cy + j); if (d !== undefined && Math.abs(d) > Math.abs(best)) best = d; } return best; };
@@ -383,18 +385,18 @@ function chain(segs) {   // losse lijnstukjes (elk twee punten met een randnumme
   return out;
 }
 function drawOutline(g) { if (!frame_) return; g.lineCap = g.lineJoin = "round"; for (const [w, c] of [[5, "#ff2e93" + "2c"], [2.6, "#2a0418" + "a8"], [1.25, "#ff6db3"]]) { g.lineWidth = w / view.s; g.strokeStyle = c; g.stroke(frame_.path); } }
-// Het ballonnetje met tijd en kans hoort bij de gekozen plek en blijft daar staan: aan de kant waar de bui het laatst aankomt.
-// Het verspringt alleen als die plek van het scherm valt of onder een knop komt.
-let pillAt = -1, pillKey = "";
-function placePill(g, text, w, a, names) {
+// Het ballonnetje met tijd en kans staat op een vaste plek naast de gekozen plaats, opzij van de baan van de bui.
+// Het lijntje loopt naar het deel van de bui dat eraan komt en beweegt daar vloeiend mee; het ballonnetje zelf verspringt alleen als het van het scherm valt of onder een knop komt.
+let pillAt = -1, pillKey = "", tail = null;
+function placePill(g, text, w, a, names, hx, hy) {
   const px = sx(pick.x), py = sy(pick.y), sp = Math.hypot(a.fx, a.fy) || 1, fx = a.fx / sp, fy = a.fy / sp, mk = [px - 14, py - 15, px + 26 + pick.name.length * 8.5, py + 15];
   const slot = k => { const an = k * Math.PI / 4, dx = Math.cos(an), dy = Math.sin(an), cx = px + dx * (30 + w / 2 * Math.abs(dx) + 13 * Math.abs(dy)), cy = py + dy * (30 + w / 2 * Math.abs(dx) + 13 * Math.abs(dy)); return { k, dx, dy, x: cx - w / 2, y: cy - 13 }; };
   const fits = q => !(q.x < 6 || q.x + w > W - 6 || q.y < 74 || q.y + 26 > H - 8 || (q.x + w > W - 64 && q.y + 26 > H - 216) || (q.x < 150 && q.y < 116) || (q.x < mk[2] && q.x + w > mk[0] && q.y < mk[3] && q.y + 26 > mk[1]));
   const key = [pick.x, pick.y, hit.E === EUE, Math.round(Math.atan2(fy, fx) * 4 / Math.PI)].join(); let q = pillKey === key && pillAt >= 0 ? slot(pillAt) : null;
-  if (!q || !fits(q)) { q = null; let best = 1e9; for (let k = 0; k < 8; k++) { const c = slot(k); if (!fits(c)) continue; const score = -(c.dx * fx + c.dy * fy) * 10 + names.filter(o => c.x < o[2] && c.x + w > o[0] && c.y < o[3] && c.y + 26 > o[1]).length * 3; if (score < best) { best = score; q = c; } } pillKey = key; pillAt = q ? q.k : -1; }
+  if (!q || !fits(q)) { q = null; let best = 1e9; for (let k = 0; k < 8; k++) { const c = slot(k); if (!fits(c)) continue; const score = -Math.abs(c.dx * fy - c.dy * fx) * 10 - (c.dx * fx + c.dy * fy) * 4 - (c.dy < 0 ? 0.5 : 0) + names.filter(o => c.x < o[2] && c.x + w > o[0] && c.y < o[3] && c.y + 26 > o[1]).length * 3; if (score < best) { best = score; q = c; } } pillKey = key; pillAt = q ? q.k : -1; }
   if (!q) q = { x: clamp(px - w / 2, 6, W - w - 6), y: clamp(py - 48, 74, H - 34), dx: 0, dy: -1 };
-  const mx = q.x + w / 2, my = q.y + 13, tx = px + q.dx * 11, ty = py + q.dy * 11;   // een staartje naar de plek
-  g.lineCap = "round"; g.beginPath(); g.moveTo(mx, my); g.lineTo(tx, ty); g.lineWidth = 5; g.strokeStyle = "#ffffffc8"; g.stroke(); g.lineWidth = 3; g.strokeStyle = "#c4126e"; g.stroke();
+  const mx = q.x + w / 2, my = q.y + 13, wx = ux(hx), wy = uy(hy), ease = 1 - Math.exp(-frameDt / 140); if (!tail || tail.key !== key) tail = { key, x: wx, y: wy }; else { tail.x += (wx - tail.x) * ease; tail.y += (wy - tail.y) * ease; }   // het eind van het lijntje glijdt mee, zonder sprongen
+  const tx = sx(tail.x), ty = sy(tail.y); g.lineCap = "round"; g.beginPath(); g.moveTo(mx, my); g.lineTo(tx, ty); g.lineWidth = 3.4; g.strokeStyle = "#2a0418a0"; g.stroke(); g.lineWidth = 1.5; g.strokeStyle = "#ff6db3"; g.stroke(); g.beginPath(); g.arc(tx, ty, 3.2, 0, 7); g.fillStyle = "#ff6db3"; g.fill(); g.lineWidth = 1.2; g.strokeStyle = "#ffffffd8"; g.stroke();
   g.fillStyle = "#c4126e"; g.beginPath(); g.roundRect ? g.roundRect(q.x, q.y, w, 26, 13) : g.rect(q.x, q.y, w, 26); g.fill(); g.lineWidth = 1.2; g.strokeStyle = "#ffffffc8"; g.stroke(); g.fillStyle = "#fff"; g.fillText(text, q.x + 9, q.y + 14);
 }
 // Zonder 3D-kaart tekent de processor hetzelfde beeld, iets grover.
@@ -514,17 +516,18 @@ const riskOf = (m, h, i) => { const cape = clamp(m.cape[h][i] / 900, 0, 1) ** 0.
 const riskF = m => m.risk ??= m.cape.map((row, h) => Float32Array.from(row, (_, i) => riskOf(m, h, i)));
 const riskAt = (x, y, when) => { riskF(modelAt(x, y)); return value("risk", x, y, when); };
 function outlook() { if (!model || fake || demo) return null; const m = modelAt(pick.x, pick.y); let best = 0, at = 0; for (let h = Math.ceil(Date.now() / HOUR) * HOUR, n = 0; n < 24 && h <= m.times[m.n - 1]; h += HOUR, n++) { const v = riskAt(pick.x, pick.y, h); if (v > best) { best = v; at = h; } } return { p: best, at, word: best >= 0.65 ? "groot" : best >= 0.4 ? "matig" : "klein" }; }
-// ---- Fijner rooster voor het weermodel: alleen neerslag en bewolking. Boven Nederland 28 x 30 punten (om de 23 km), boven Europa 26 x 26.
+// ---- Fijner rooster voor het weermodel: alleen neerslag en bewolking. Boven Nederland 24 x 26 punten (om de 27 km), boven Europa 20 x 20.
 // Het komt na het gewone rooster binnen en blijft 3 uur bewaard; lukt het ophalen niet, dan tekent de kaart het grove rooster.
-const DENSE = { nl: { box: FULL, nx: 28, ny: 30, key: "fijn1" }, eu: { box: ROOM, nx: 26, ny: 26, key: "fijn1e" } }, sleep = ms => new Promise(ok => setTimeout(ok, ms));
+try { localStorage.removeItem("fijn1"); localStorage.removeItem("fijn1e"); } catch {}
+const DENSE = { nl: { box: FULL, nx: 24, ny: 26, key: "fijn2" }, eu: { box: ROOM, nx: 20, ny: 20, key: "fijn2e" } }, sleep = ms => new Promise(ok => setTimeout(ok, ms));
 const denseOf = box => (box === FULL ? DENSE.nl.m : box === ROOM ? DENSE.eu.m : null) ?? null;
 async function denseLoad(D, tries = 0) {
   if ((D.m && Date.now() - D.at < 3 * HOUR) || D.busy || demo || fake || document.hidden) return; D.busy = true;
-  try { let c = null; try { c = JSON.parse(localStorage.getItem(D.key)); } catch {} if (!(c && Date.now() - c.at < 3 * HOUR && c.rain?.length === D.nx * D.ny)) c = null;
-    if (!c) { const n = D.nx * D.ny, pts = Array.from({ length: n }, (_, i) => [toLat(D.box.y + Math.floor(i / D.nx) * D.box.h / (D.ny - 1)).toFixed(2), toLon(D.box.x + (i % D.nx) * D.box.w / (D.nx - 1)).toFixed(2)]), rain = [], cloud = []; let times = null;
+  try { let c = null; try { c = JSON.parse(localStorage.getItem(D.key)); } catch {} if (!(c && c.rain?.length === D.nx * D.ny && Date.now() - c.at < 12 * HOUR)) c = null; const old = c; if (c && Date.now() - c.at > 3 * HOUR) c = null;
+    if (!c) try { const n = D.nx * D.ny, pts = Array.from({ length: n }, (_, i) => [toLat(D.box.y + Math.floor(i / D.nx) * D.box.h / (D.ny - 1)).toFixed(2), toLon(D.box.x + (i % D.nx) * D.box.w / (D.nx - 1)).toFixed(2)]), rain = [], cloud = []; let times = null;
       for (let a = 0; a < n; a += 420) { const part = pts.slice(a, a + 420), r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + part.map(p => p[0]) + "&longitude=" + part.map(p => p[1]) + "&hourly=precipitation,cloud_cover&forecast_hours=26&timeformat=unixtime"); if (!r.ok) throw new Error("HTTP " + r.status);
         for (const q of await r.json()) { times ??= q.hourly.time.map(v => v * 1000); rain.push(q.hourly.precipitation.map(v => Math.round((v ?? 0) * 10) / 10)); cloud.push(q.hourly.cloud_cover.map(v => Math.round(v ?? 0))); } if (a + 420 < n) await sleep(1500); }
-      if (rain.length !== n) throw new Error("onvolledig"); c = { at: Date.now(), times, rain, cloud }; try { localStorage.setItem(D.key, JSON.stringify(c)); } catch {} }
+      if (rain.length !== n) throw new Error("onvolledig"); c = { at: Date.now(), times, rain, cloud }; try { localStorage.setItem(D.key, JSON.stringify(c)); } catch {} } catch (e) { if (!old) throw e; c = old; }
     const hours = c.times.length, flip = list => Array.from({ length: hours }, (_, h) => Float32Array.from(list, p => p[h] ?? 0));
     D.m = { times: c.times, n: hours, rain: flip(c.rain), cloud: flip(c.cloud), nx: D.nx }; D.at = c.at; D.cells ??= Array.from({ length: FW * FH }, (_, i) => { const gx = clamp((i % FW + 0.5) / FW * (D.nx - 1), 0, D.nx - 1.001), gy = clamp((Math.floor(i / FW) + 0.5) / FH * (D.ny - 1), 0, D.ny - 1.001), a = Math.floor(gx), b = Math.floor(gy); return [b * D.nx + a, gx - a, gy - b]; }); dirty = true;
   } catch (e) { console.warn(e); if (tries < 2) setTimeout(() => denseLoad(D, tries + 1), 70000); }
@@ -616,7 +619,7 @@ function drawTop(ms) {
   withE(hitE(), () => { const A2 = on.hit && on.rain && HD.on && !demo && aimAt(), lead = A2 ? (now - A2.last) / MIN : 0, gone = (t - now) / MIN, hz = HZ();
   if (A2 && gone < 118) { const cell = AREA.w / RW, nx = -A2.fy / A2.speed, ny = A2.fx / A2.speed, s0 = Math.max(0, -gone), s1 = hz - gone, side = (s, k) => { const R = spread(A2, s + gone + lead) * k; return [sx(pick.x + (nx * R - A2.fx * s) * cell), sy(pick.y + (ny * R - A2.fy * s) * cell)]; };
     g.save(); g.setLineDash([5, 6]); g.lineWidth = 1.6; g.strokeStyle = darkMap ? "#ff8cc4c8" : "#c4126ea0"; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(...side(s0, k)); g.lineTo(...side(s1, k)); g.stroke(); } g.restore();
-    if (hit && hit.at > t && px > 0 && py > 60 && px < W && py < H) { const text = clock(five(hit.at + 2.5 * MIN)) + "  " + Math.round(hit.p * 20) * 5 + "%"; g.font = "700 14px Barlow, sans-serif"; placePill(g, text, g.measureText(text).width + 18, A2, boxes.slice(2)); } } });
+    if (hit && hit.at > t && px > 0 && py > 60 && px < W && py < H) { const text = clock(five(hit.at + 2.5 * MIN)) + "  " + Math.round(hit.p * 20) * 5 + "%"; g.font = "700 14px Barlow, sans-serif"; placePill(g, text, g.measureText(text).width + 18, A2, boxes.slice(2), ...side((hit.at - t) / MIN, 0)); } } });
   g.beginPath(); g.arc(px, py, 7, 0, 7); g.fillStyle = "#d5382a"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#fff"; g.stroke();
 }
 const LI = { frames: new Map(), read: undefined, near: null, n: 0 }, KM = ROUND / 64000 * Math.cos(52.2 * Math.PI / 180) / 1000;   // km per kaarteenheid
@@ -815,7 +818,7 @@ async function load(first) {
   if (weather) { model = weather; demo = fake = false; } else if (!model || demo || fake) { model = sampleModel(); demo = !seenN; setPlay(false); fake = true; }
   if (!seenN) await loadRainviewer().catch(() => {});
   if (demo && radar.length) demo = false; $("block").hidden = !demo; showLast(demo);
-  $("note").textContent = demo ? "" : !seenN ? (radar.length ? "KNMI niet bereikbaar, nu RainViewer" : "Geen radarbeeld, wel verwachting") : !weather ? fake ? "Alleen radar, het weermodel reageert niet (" + why + ")" : "Verversen lukte niet" : SATFIX ? "Proef: satellietbeeld van " + fmt(SATFIX, { day: "numeric", month: "long" }) + " " + clock(SATFIX) : "";
+  $("note").textContent = demo ? "" : !seenN ? (radar.length ? "KNMI niet bereikbaar, nu RainViewer" : "Geen radarbeeld, wel verwachting") : !weather ? fake ? "Alleen radar, het weermodel reageert niet (" + why + ")" : "Verversen lukte niet" : staleAt ? "Weermodel van " + clock(staleAt) + ": een nieuwer ophalen lukt nu niet" : SATFIX ? "Proef: satellietbeeld van " + fmt(SATFIX, { day: "numeric", month: "long" }) + " " + clock(SATFIX) : "";
   if (weather) setTimeout(() => { denseLoad(DENSE.nl); if (wideM) denseLoad(DENSE.eu); }, 3000);
   if (!weather && !demo && !retry) retry = setTimeout(() => { retry = 0; load(false); }, 25000);   // het weermodel weigert soms even: straks nog eens
   span(); loadSeries(); wantFine(); showStar(); EUE.KPX = kmOf(pick.y); loadEu().then(ok => { if (ok) loadSeries(); }); if (!holds(FULL, { x: pick.x, y: pick.y, w: 0, h: 0 })) wantWide(); if (!demo) { if (on.cloud) satWarm(); liWarm(); loadExtra(); }
