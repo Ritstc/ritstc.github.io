@@ -213,20 +213,28 @@ async function loadHd(first) {
 // ---- Europa: RainViewer geeft 2 uur gemeten radar als tegels in vaste kleuren. Die kleuren lezen we terug naar regen (dBZ naar mm per uur).
 const RVC = "63615914 66635a19 69665c1e 6c685d24 6f6b5f29 726e612e 75706234 78736439 7c75653e 7f786744 827b6949 857d6a4e 88806c54 8b826d59 8e856f5e 92887164 9e93756e aa9e7978 b6a97e82 c2b4828c cec08796 d2c48ba0 d6c88faa dacc93b4 ded097be 88ddeeff 6cd1ebff 51c5e8ff 36bae5ff 1baee2ff 00a3e0ff 009ad5ff 0091caff 0088bfff 007fb4ff 0077aaff 0070a3ff 00699cff 006295ff 005b8eff 005588ff 005180ff 004e78ff 004a70ff 004768ff ffee00ff ffe000ff ffd200ff ffc500ff ffb700ff ffaa00ff ff9f00ff ff9500ff ff8b00ff ff8100ff ff4400ff f23600ff e62800ff d91b00ff cd0d00ff c10000ff a80000ff 8f0000ff 760000ff 5d0000ff ffaaffff ff9fffff ff95ffff ff8bffff ff81ffff ff77ffff ff6cffff ff62ffff ff58ffff ff4effff ffffffff"
   .split(" ").map((h, i) => { const dbz = i - 10, mm = (10 ** (dbz / 10) / 200) ** 0.625; return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16), a: parseInt(h.slice(6, 8), 16), lev: dbz < 8 ? 0 : levelOf(mm) }; });
-const rvSeen = new Map(), euC = document.createElement("canvas"); euC.width = euC.height = 1024; const euG = euC.getContext("2d", { willReadFrequently: true });
+EUE.bias = 0; const rvSeen = new Map(), euC = document.createElement("canvas"); euC.width = euC.height = 1024; const euG = euC.getContext("2d", { willReadFrequently: true });
 function decodeEu(ims) {
   euG.clearRect(0, 0, 1024, 1024); ims.forEach((im, i) => euG.drawImage(im, (i % 2) * 512, (i >> 1) * 512, 512, 512)); const d = euG.getImageData(0, 0, 1024, 1024).data, out = new Uint8Array(1024 * 1024);
   for (let i = 0, k = 0; k < out.length; i += 4, k++) { const a = d[i + 3]; if (a < 24) continue; const key = (d[i] << 16 | d[i + 1] << 8 | d[i + 2]) * 4 + (a >> 6); let l = rvSeen.get(key);
     if (l === undefined) { let best = 1e9; for (const c of RVC) { const q = (c.r - d[i]) ** 2 + (c.g - d[i + 1]) ** 2 + (c.b - d[i + 2]) ** 2 + ((c.a - a) / 2) ** 2; if (q < best) { best = q; l = c.lev; } } rvSeen.set(key, l); }
-    out[k] = l; }
+    const v = l - EUE.bias; out[k] = l && v >= 12 ? v : 0; }
   return out;
 }
 async function loadEu() {
   try { const r = await fetch("https://api.rainviewer.com/public/weather-maps.json"); if (!r.ok) return false; const d = await r.json(), F = EUE.HD.frames, past = d.radar.past.slice(-13), keep = new Set(past.map(f => f.time * 1000)); let ok = false;
     for (const [at, f] of F) if (!keep.has(at)) { if (f.tex) GL?.g.deleteTexture(f.tex); F.delete(at); }
     for (const f of [...past].reverse()) { const at = f.time * 1000; if (F.has(at)) continue; const ims = await Promise.all([[7, 4], [8, 4], [7, 5], [8, 5]].map(([x, y]) => new Promise(done => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => done(i); i.onerror = () => done(null); i.src = `${d.host}${f.path}/512/4/${x}/${y}/2/0_0.png`; }))); if (ims.some(i => !i)) continue; F.set(at, { lev: decodeEu(ims) }); ok = true; }
-    if (ok) { EUE.HD.flows.clear(); EUE.HD.trend = null; } EUE.HD.on = F.size >= 3; EUE.last = F.size ? Math.max(...F.keys()) : 0; EUE.first = F.size ? Math.min(...F.keys()) : 0; if (ok) { shown = ""; dirty = true; } return ok;
+    if (ok) { EUE.HD.flows.clear(); EUE.HD.trend = null; } calibrate(); EUE.HD.on = F.size >= 3; EUE.last = F.size ? Math.max(...F.keys()) : 0; EUE.first = F.size ? Math.min(...F.keys()) : 0; if (ok) { shown = ""; dirty = true; } return ok;
   } catch (e) { console.warn(e); return false; }
+}
+// De Europese tegels zijn grof en tonen daardoor meer en zwaardere regen dan het KNMI op dezelfde plek. Eén keer ijken we ze op het KNMI:
+// binnen het Nederlandse radarbereik moet even veel oppervlak nat zijn. De uitkomst (een vaste stap op de schaal) geldt daarna voor alle beelden.
+function calibrate() {
+  if (EUE.cal || !NLE.HD.frames.size) return; const F = EUE.HD.frames, at = [...F.keys()].sort((a, b) => b - a).find(k => NLE.HD.frames.has(k)); if (!at) return; const A = NLE.HD.frames.get(at).lev, B = F.get(at).lev, vals = []; let wet = 0;
+  for (let j = 0; j < 1024; j += 2) for (let i = 0; i < 1024; i += 2) { const wx = ROOM.x + (i + 0.5) / 1024 * ROOM.w, wy = ROOM.y + (j + 0.5) / 1024 * ROOM.h; if (!inK(wx, wy)) continue; const x = Math.floor((wx - NLE.AREA.x) / NLE.AREA.w * NLE.RW), y = Math.floor((wy - NLE.AREA.y) / NLE.AREA.h * NLE.RH); if (x < 0 || y < 0 || x >= NLE.RW || y >= NLE.RH) continue; if (A[y * NLE.RW + x] >= 20) wet++; vals.push(B[j * 1024 + i]); }
+  if (vals.length < 2000) return; vals.sort((a, b) => a - b); const p = Math.max(wet / vals.length, 0.003), bias = clamp(Math.round(vals[Math.min(vals.length - 1, Math.floor((1 - p) * vals.length))] - 20), 0, 35); EUE.cal = true; EUE.bias = bias; if (!bias) return;
+  for (const f of F.values()) { const L = f.lev; for (let k = 0; k < L.length; k++) if (L[k]) { const v = L[k] - bias; L[k] = v >= 12 ? v : 0; } if (f.tex) { GL?.g.deleteTexture(f.tex); f.tex = null; } } EUE.HD.flows.clear(); EUE.HD.trend = null;
 }
 const euAt = when => !demo && EUE.HD.on && when >= EUE.first - 40 * MIN && when <= EUE.last + 135 * MIN;
 // ---- Wordt een bui sterker of zwakker? Vergelijk het nieuwste beeld met dat van een kwartier eerder, meebewegend met de bui (blokken van 9 bij 9 cellen).
@@ -239,14 +247,14 @@ function trend() {
   const f = flowFor(last), lev = k => HD.frames.get(k).lev;
   for (let y = 6; y < RH - 6; y += 6) for (let x = 6; x < RW - 6; x += 6) { const [fx, fy] = flowAt(f, x / RW, y / RH); let sum = 0, n = 0, bad = false;
     for (const [b, a] of pairs) { const sb = (last - b) / MIN, sa = (last - a) / MIN, mb = blk(lev(b), x - fx * sb, y - fy * sb), ma = blk(lev(a), x - fx * sa, y - fy * sa); if (ma < 0 || mb < 0 || Math.max(ma, mb) < 0.3) { bad = true; break; } const r = Math.log2((mb + 0.15) / (ma + 0.15)) * 15 / (sa - sb); if (n && r * sum <= 0) { bad = true; break; } sum += r; n++; }
-    if (!bad && n && Math.abs(sum / n) >= 0.4) list.push({ x, y, d: sum / n, fx, fy }); }
+    if (!bad && n && Math.abs(sum / n) >= 0.5) list.push({ x, y, d: sum / n, fx, fy }); }
   return T;
 }
 function chev(g, x, y, d, fade) { const k = d > 0 ? -1 : 1; g.globalAlpha = fade; g.beginPath(); for (const o of Math.abs(d) >= 1 ? [-3, 3] : [0]) { g.moveTo(x - 5, y + o - 2.5 * k); g.lineTo(x, y + o + 2.5 * k); g.lineTo(x + 5, y + o - 2.5 * k); } g.lineWidth = 4.6; g.strokeStyle = "#08121ecc"; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = d > 0 ? "#ffb21f" : "#e8fbff"; g.stroke(); g.globalAlpha = 1; }
 function drawTrend(g) {
   if (!on.grow || !on.rain || mode !== "radar" || demo) return; const both = NLE.HD.cur && EUE.HD.cur; g.lineCap = g.lineJoin = "round";
-  for (const E of [EUE, NLE]) if (E.HD.cur) withE(E, () => { const mins = (t - hdTimes().at(-1)) / MIN; if (mins < -12 || mins > 80) return; const cell = AREA.w / RW, n = Math.max(1, Math.round(30 / (6 * cell * view.s))), fade = mins > 35 ? 1 - (mins - 35) / 45 : 1, T = trend(); let list = T.by.get(n);
-    if (!list) { const m = new Map(); for (const p of T.list) { const id = Math.floor(p.x / 6 / n) + "," + Math.floor(p.y / 6 / n), q = m.get(id) ?? { x: 0, y: 0, d: 0, n: 0, fx: p.fx, fy: p.fy }; q.x += p.x; q.y += p.y; q.d += p.d; q.n++; m.set(id, q); } list = [...m.values()].map(q => ({ x: q.x / q.n, y: q.y / q.n, d: q.d / q.n, fx: q.fx, fy: q.fy })).filter(q => Math.abs(q.d) >= 0.4); T.by.set(n, list); if (T.by.size > 8) T.by.delete(T.by.keys().next().value); }
+  for (const E of [EUE, NLE]) if (E.HD.cur) withE(E, () => { const mins = (t - hdTimes().at(-1)) / MIN; if (mins < -12 || mins > 80) return; const cell = AREA.w / RW, n = Math.max(1, Math.round(38 / (6 * cell * view.s))), fade = mins > 35 ? 1 - (mins - 35) / 45 : 1, T = trend(); let list = T.by.get(n);
+    if (!list) { const m = new Map(); for (const p of T.list) { const id = Math.floor(p.x / 6 / n) + "," + Math.floor(p.y / 6 / n), q = m.get(id) ?? { x: 0, y: 0, d: 0, n: 0, fx: p.fx, fy: p.fy }; q.x += p.x; q.y += p.y; q.d += p.d; q.n++; m.set(id, q); } list = [...m.values()].map(q => ({ x: q.x / q.n, y: q.y / q.n, d: q.d / q.n, fx: q.fx, fy: q.fy })).filter(q => Math.abs(q.d) >= 0.5); T.by.set(n, list); if (T.by.size > 8) T.by.delete(T.by.keys().next().value); }
     for (const p of list) { const wx = AREA.x + (p.x + p.fx * mins) * cell, wy = AREA.y + (p.y + p.fy * mins) * cell; if (both && (E === NLE) !== inK(wx, wy)) continue; const x = sx(wx), y = sy(wy); if (x < -10 || y < 64 || x > W + 10 || y > H + 10 || levAt((wx - AREA.x) / AREA.w, (wy - AREA.y) / AREA.h) < 20) continue; chev(g, x, y, p.d, fade); } });
 }
 // Beweging: vergelijk blokken van twee beelden met ongeveer 15 minuten ertussen. Uitkomst in cellen per minuut.
