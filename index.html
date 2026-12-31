@@ -48,23 +48,23 @@ dialog form{display:flex;gap:8px}dialog input{flex:1;height:48px;padding:0 14px;
 @keyframes rise{from{opacity:0}}#map canvas{animation:rise 1.6s ease both}
 html #when{position:fixed;left:14px;top:calc(66px + env(safe-area-inset-top));z-index:1;text-align:left;font-size:clamp(24px,7.4vw,30px);line-height:1;font-weight:700;letter-spacing:-.5px;color:#fff;text-shadow:0 2px 16px #000c;pointer-events:none}html #when small{margin-top:3px;font-size:12px;font-weight:600;letter-spacing:0;color:#fff;text-shadow:0 1px 3px #000,0 0 10px #000}
 html:not([data-dm]) #when,html:not([data-dm]) #when small{color:#14231f;text-shadow:0 1px 10px #fff}html body.wk #when{display:none}
-#share{flex:none;width:40px;height:40px;margin:-9px -8px -9px 0;background:none;display:grid;place-items:center}
+#share{flex:none;width:40px;height:40px;margin:-9px -4px -9px 0;background:none;display:grid;place-items:center}
 #chips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:5px 0 0}#chips:empty{display:none}#chips span{flex:none;padding:2px 9px;border-radius:12px;background:var(--seg);font-size:12px;font-weight:600;white-space:nowrap}#chips .hot{background:#7a3fc0;color:#fff}#chips .bolt{background:#f3d04a;color:#2a2100}#chips .warn{background:#e9820e;color:#fff}
-#panel{background:var(--paper);padding:9px 14px calc(8px + env(safe-area-inset-bottom));font-size:14px}
+#panel{background:var(--paper);padding:7px 14px calc(6px + env(safe-area-inset-bottom));font-size:14px}
 #head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #place{font-size:18px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #when{font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 #when small{display:block;font-size:13px;font-weight:500;color:var(--soft)}
-#facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0 7px;padding:0}
-#facts div{border-left:1px solid var(--line);padding-left:8px}#facts div:first-child{border:0;padding:0}
-#facts dt{font-size:11.5px;color:var(--soft)}#facts dd{margin:0;font-size:14.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#facts{display:flex;justify-content:space-between;gap:8px;margin:5px 0 6px;padding:0;overflow:hidden}
+#facts div{display:flex;align-items:center;gap:4px}
+#facts dt{display:flex;color:var(--soft)}#facts dt span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#facts .fi{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#facts dd{margin:0;font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 #facts .hot{color:var(--red)}
-#mode{display:flex;gap:4px;margin:0 0 7px;padding:3px;border-radius:12px;background:var(--seg)}
-#mode button{flex:1 1 auto;white-space:nowrap;padding:0 4px;height:32px;border-radius:9px;background:none;font-weight:600;font-size:13.5px;color:var(--soft)}#mode button[aria-pressed=true]{background:var(--segon);color:var(--ink)}
+#mode{display:flex;gap:4px;margin:0 0 5px;padding:2px;border-radius:12px;background:var(--seg)}
+#mode button{flex:1 1 auto;white-space:nowrap;padding:0 4px;height:28px;border-radius:9px;background:none;font-weight:600;font-size:13.5px;color:var(--soft)}#mode button[aria-pressed=true]{background:var(--segon);color:var(--ink)}
 #time{display:flex;align-items:center;gap:9px}#tempo{flex:none;width:40px;height:34px;border-radius:17px;background:var(--seg);font-weight:700;font-size:13.5px;padding:0}
 #play{flex:none;width:44px;height:44px;border-radius:22px;background:var(--red);color:#fff;display:grid;place-items:center}
 #play svg{width:21px;height:21px;fill:currentColor}
-#track{position:relative;flex:1;height:50px}
+#track{position:relative;flex:1;height:46px}
 #bars{position:absolute;inset:0 0 16px;display:flex;align-items:flex-end;gap:1px}#bars i.far{opacity:.6}
 #bars i{flex:1;background:var(--wet);border-radius:2px 2px 0 0;min-height:3px}#bars i.dry{background:var(--dry)}#bars i.bolt{background:var(--bolt)}
 #hours{position:absolute;left:0;right:0;bottom:0;height:14px;font-size:11.5px;line-height:14px;color:var(--soft)}
@@ -73,10 +73,11 @@ html:not([data-dm]) #when,html:not([data-dm]) #when small{color:#14231f;text-sha
 #t{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:none}
 #knob{position:absolute;top:-3px;bottom:13px;width:4px;margin-left:-2px;border-radius:2px;background:var(--red);pointer-events:none}
 #t:focus-visible~#knob{outline:3px solid var(--ink)}
-#src{margin:4px 0 0;font-size:11.5px;color:var(--soft)}#src a{color:inherit}#src summary{cursor:pointer;padding:2px 0}#src p{margin:4px 0}#kleur button,#beeld button{margin-left:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--seg);font-weight:600;font-size:12px}#kleur button[aria-pressed=true],#beeld button[aria-pressed=true]{background:var(--ink);color:var(--paper)}#legend{display:flex;flex-wrap:wrap;justify-content:space-between;max-width:420px;margin:6px 0}#legend i{flex:1 0 100%;height:12px;border-radius:6px}
+#src{margin:2px 0 0;font-size:11.5px;color:var(--soft)}#src a{color:inherit}#src summary{cursor:pointer;padding:2px 0}#src p{margin:4px 0}#kleur button,#beeld button{margin-left:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--seg);font-weight:600;font-size:12px}#kleur button[aria-pressed=true],#beeld button[aria-pressed=true]{background:var(--ink);color:var(--paper)}#legend{display:flex;flex-wrap:wrap;justify-content:space-between;max-width:420px;margin:6px 0}#legend i{flex:1 0 100%;height:12px;border-radius:6px}
 @media(max-height:700px){html #when{font-size:24px}html #when small{display:none}}@media(min-width:760px){html #when{top:66px}#panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:0 28px;align-items:center}#src{grid-column:1/-1}#panel>div:first-child{grid-row:1/3}#mode,#time{grid-column:2}#facts{margin-bottom:0}}
 @media(max-width:560px){#layers{gap:5px;padding:0 8px}#layers{top:calc(8px + env(safe-area-inset-top))}#layers button{flex:1 0 50px;white-space:nowrap;flex-direction:column;justify-content:center;gap:1px;height:46px;padding:0;border-radius:13px;font-size:11.5px}#layers svg{width:17px;height:17px}}
-@media(max-width:359px){#facts dd{font-size:15px}}
+@media(max-width:359px){#facts dd{font-size:13px}#facts{gap:5px}}
+#fold{flex:none;width:40px;height:40px;margin:-9px -8px -9px 0;background:none;display:grid;place-items:center}#fold .ic{transition:transform .2s}body.mini #fold .ic{transform:rotate(180deg)}body.mini #aim,body.mini #chips,body.mini #facts,body.mini #src,body.mini:not(.wk) #mode{display:none}body.mini #sum{margin-bottom:5px}
 </style>
 </head>
 <body>
@@ -92,7 +93,7 @@ html:not([data-dm]) #when,html:not([data-dm]) #when small{color:#14231f;text-sha
   <div id="zoom"><button id="theme" aria-label="Dag of nacht"></button><button id="gps" aria-label="Mijn locatie"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button id="zin" aria-label="Inzoomen">+</button><button id="zout" aria-label="Uitzoomen">−</button></div>
 </main>
 <section id="panel">
-  <div><div id="head"><button id="pick" aria-label="Kies een plaats"><span id="place">Amsterdam</span><svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button id="star" aria-label="Bewaar deze plaats"><svg class="ic" viewBox="0 0 24 24"><path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/></svg></button><button id="share" aria-label="Deel deze plek"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500 12 3.500l4 4M6 12v7h12v-7"/></svg></button><div id="when"></div></div>
+  <div><div id="head"><button id="pick" aria-label="Kies een plaats"><span id="place">Amsterdam</span><svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button id="star" aria-label="Bewaar deze plaats"><svg class="ic" viewBox="0 0 24 24"><path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/></svg></button><button id="share" aria-label="Deel deze plek"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500 12 3.500l4 4M6 12v7h12v-7"/></svg></button><button id="fold" aria-label="Minder tonen" aria-expanded="true"><svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div id="when"></div></div>
   <p id="sum" role="status"></p><p id="aim"></p><div id="chips"></div>
   <dl id="facts"></dl></div>
   <div id="mode" role="group" aria-label="Periode"><button data-m="radar">Radar en 24 uur</button><button data-m="week">7 dagen</button><button data-m="knmi">Bliksem</button></div>
@@ -102,7 +103,7 @@ html:not([data-dm]) #when,html:not([data-dm]) #when small{color:#14231f;text-sha
     <p id="kleur">Kleuren van de regen: <button data-c="knmi">zoals KNMI</button><button data-c="eigen">blauw</button></p>
     <p id="beeld">Beeld: <button data-b="auto">automatisch</button><button data-b="scherp">scherp</button><button data-b="zuinig">zuinig</button></p>
     <div id="legend"><i></i><span>0,1</span><span>1</span><span>10</span><span>100 mm/u</span></div>
-    <p>Gemeten radar: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0), hier vloeiend getekend. Bij het afspelen staat de film even stil op de laatste meting; alles daarna is berekend. De komende 2 uur berekent deze kaart zelf uit de beweging van de buien; daarna gaat de tijdlijn over op het weermodel (Open-Meteo), tot 24 uur vooruit. Dat deel is grover en minder zeker: de balkjes zijn daar lichter en de regen is op de kaart blauw getekend. Het roze kader omlijnt het deel dat de gekozen plaats kan raken; het percentage is het natte deel van de strook die eroverheen trekt. Ziet het KNMI-beeld de komende 2 uur niets, dan kijkt het kader met het Europese beeld tot 4 uur vooruit. Buiten Nederland: gemeten radar van <a href="https://www.rainviewer.com/">RainViewer</a> (afgelopen 2 uur), door deze kaart op dezelfde manier doorgerekend. Laag Kans: waar het weermodel onweer mogelijk maakt, uit onstabiele lucht (CAPE, en waar het model die geeft de lifted index) samen met verwachte buien; een warme laag die buien tegenhoudt (CIN) verlaagt de kans; geel is een kleine kans, oranje matig, rood en paars groot. Schuif de tijd naar later om het te zien verschuiven. Bliksem (gemeten vanuit de ruimte): elke inslag verschijnt op zijn beurt en blijft staan tot de film opnieuw begint; geel is net, daarna oranje, rood en paars. Pijltjes in de bui: oranje omhoog is sterker dan een kwartier eerder, wit omlaag is zwakker (dubbel: verdubbeld of gehalveerd). Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
+    <p>Gemeten radar: <a href="https://dataplatform.knmi.nl/">KNMI</a> (CC BY 4.0), hier vloeiend getekend. Bij het afspelen staat de film even stil op de laatste meting; alles daarna is berekend. De komende 2 uur berekent deze kaart zelf uit de beweging van de buien; daarna gaat de tijdlijn over op het weermodel (Open-Meteo), tot 24 uur vooruit. Dat deel is grover en minder zeker (boven Nederland een punt per 23 km): de balkjes zijn daar lichter en de regen is op de kaart blauw getekend. Het roze kader omlijnt het deel dat de gekozen plaats kan raken; het percentage is het natte deel van de strook die eroverheen trekt. Ziet het KNMI-beeld de komende 2 uur niets, dan kijkt het kader met het Europese beeld tot 4 uur vooruit. Buiten Nederland: gemeten radar van <a href="https://www.rainviewer.com/">RainViewer</a> (afgelopen 2 uur), door deze kaart op dezelfde manier doorgerekend. Laag Kans: waar het weermodel onweer mogelijk maakt, uit onstabiele lucht (CAPE, en waar het model die geeft de lifted index) samen met verwachte buien; een warme laag die buien tegenhoudt (CIN) verlaagt de kans; geel is een kleine kans, oranje matig, rood en paars groot. Schuif de tijd naar later om het te zien verschuiven. Bliksem (gemeten vanuit de ruimte): elke inslag verschijnt op zijn beurt en blijft staan tot de film opnieuw begint; geel is net, daarna oranje, rood en paars. Pijltjes in de bui: oranje omhoog is sterker dan een kwartier eerder, wit omlaag is zwakker (dubbel: verdubbeld of gehalveerd). Verwachting: <a href="https://open-meteo.com/">Open-Meteo</a>. Kaart: <a href="https://www.pdok.nl/">Kadaster via PDOK</a>, plaatsnamen <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
     <p>Satelliet en bliksem vanuit de ruimte: <a href="https://view.eumetsat.int/">EUMETSAT</a> (Meteosat-12, GeoColour met nachtkaart van NASA). <span id="listat"></span></p>
     <p><a href="https://cdn.knmi.nl/knmi/map/page/weer/actueel-weer/neerslagradar/WWWRADARLGT_loop.gif">Gemeten blikseminslagen bij het KNMI</a></p></details>
 </section>
@@ -185,7 +186,7 @@ async function loadModel(box) {
 }
 // Ingezoomd: een fijner rooster voor wat er in beeld is.
 const fines = new Map(); let fineWait = 0, wideM = null, wideAt = 0, wideBusy = false;
-async function wantWide() { if (demo || fake || wideBusy || (wideM && Date.now() - wideAt < 30 * MIN)) return; wideBusy = true; try { wideM = await loadModel(ROOM); wideAt = Date.now(); shown = ""; dirty = true; if (model) strip(); } catch {} wideBusy = false; }
+async function wantWide() { if (demo || fake || wideBusy || (wideM && Date.now() - wideAt < 30 * MIN)) return; wideBusy = true; try { wideM = await loadModel(ROOM); wideAt = Date.now(); shown = ""; dirty = true; if (model) strip(); setTimeout(() => denseLoad(DENSE.eu), 2500); } catch {} wideBusy = false; }
 const viewBox = () => ({ x: ux(0), y: uy(0), w: W / view.s, h: H / view.s });
 const holds = (b, v) => v.x >= b.x - 1 && v.y >= b.y - 1 && v.x + v.w <= b.x + b.w + 1 && v.y + v.h <= b.y + b.h + 1;
 function wantFine() { clearTimeout(fineWait); if (demo || fake || !model) return; fineWait = setTimeout(async () => {
@@ -370,14 +371,6 @@ function chain(segs) {   // losse lijnstukjes (elk twee punten met een randnumme
   return out;
 }
 function drawOutline(g) { if (!frame_) return; g.lineCap = g.lineJoin = "round"; for (const [w, c] of [[5, "#ff2e93" + "2c"], [2.6, "#2a0418" + "a8"], [1.25, "#ff6db3"]]) { g.lineWidth = w / view.s; g.strokeStyle = c; g.stroke(frame_.path); } }
-// Over het kader loopt langzaam 1 zacht lichtpuntje rond.
-const along = (L, d) => { const T = L.len.at(-1); d = ((d % T) + T) % T; let lo = 0, hi = L.len.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (L.len[m] <= d) lo = m; else hi = m; } const k = (d - L.len[lo]) / (L.len[hi] - L.len[lo] || 1), a = L.pts[lo], b = L.pts[hi]; return [sx(a[0] + (b[0] - a[0]) * k), sy(a[1] + (b[1] - a[1]) * k)]; };
-function drawComet(g, ms) {   // rustig: 1 zacht lichtpuntje, alleen op de grootste lijn, dat langzaam rondloopt
-  const L = frame_?.loops[0]; if (!L || calm || !on.hit || !on.rain) return; const total = L.len.at(-1) * view.s; if (total < 90) return;
-  const d = ms / 1000 * 22 / view.s, [hx, hy] = along(L, d); if (hx < -20 || hy < -20 || hx > W + 20 || hy > H + 20) return; let [px, py] = [hx, hy]; g.lineCap = "round";
-  for (let q = 1; q <= 6; q++) { const [x, y] = along(L, d - q * 2.5 / view.s), k = 1 - q / 7; if (Math.hypot(x - px, y - py) > 10) break; g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.lineWidth = 1.6; g.strokeStyle = `rgba(255,225,240,${0.55 * k})`; g.stroke(); px = x; py = y; }
-  const glow = g.createRadialGradient(hx, hy, 0, hx, hy, 6); glow.addColorStop(0, "rgba(255,200,230,.45)"); glow.addColorStop(1, "rgba(255,120,190,0)"); g.fillStyle = glow; g.fillRect(hx - 6, hy - 6, 12, 12); g.beginPath(); g.arc(hx, hy, 1.6, 0, 7); g.fillStyle = "#ffeef6"; g.fill();
-}
 // Het label met tijd en kans staat naast het kader, op de plek met de minste regen eronder, met een dun lijntje naar het kader.
 let pillAt = -1;
 function placePill(g, text, w, x, y, R, names) {
@@ -509,14 +502,35 @@ const riskOf = (m, h, i) => { const cape = clamp(m.cape[h][i] / 900, 0, 1) ** 0.
 const riskF = m => m.risk ??= m.cape.map((row, h) => Float32Array.from(row, (_, i) => riskOf(m, h, i)));
 const riskAt = (x, y, when) => { riskF(modelAt(x, y)); return value("risk", x, y, when); };
 function outlook() { if (!model || fake || demo) return null; const m = modelAt(pick.x, pick.y); let best = 0, at = 0; for (let h = Math.ceil(Date.now() / HOUR) * HOUR, n = 0; n < 24 && h <= m.times[m.n - 1]; h += HOUR, n++) { const v = riskAt(pick.x, pick.y, h); if (v > best) { best = v; at = h; } } return { p: best, at, word: best >= 0.65 ? "groot" : best >= 0.4 ? "matig" : "klein" }; }
-function paint(name, when, m) {
+// ---- Fijner rooster voor het weermodel: alleen neerslag en bewolking. Boven Nederland 28 x 30 punten (om de 23 km), boven Europa 26 x 26.
+// Het komt na het gewone rooster binnen en blijft 3 uur bewaard; lukt het ophalen niet, dan tekent de kaart het grove rooster.
+const DENSE = { nl: { box: FULL, nx: 28, ny: 30, key: "fijn1" }, eu: { box: ROOM, nx: 26, ny: 26, key: "fijn1e" } }, sleep = ms => new Promise(ok => setTimeout(ok, ms));
+const denseOf = box => (box === FULL ? DENSE.nl.m : box === ROOM ? DENSE.eu.m : null) ?? null;
+async function denseLoad(D, tries = 0) {
+  if ((D.m && Date.now() - D.at < 3 * HOUR) || D.busy || demo || fake || document.hidden) return; D.busy = true;
+  try { let c = null; try { c = JSON.parse(localStorage.getItem(D.key)); } catch {} if (!(c && Date.now() - c.at < 3 * HOUR && c.rain?.length === D.nx * D.ny)) c = null;
+    if (!c) { const n = D.nx * D.ny, pts = Array.from({ length: n }, (_, i) => [toLat(D.box.y + Math.floor(i / D.nx) * D.box.h / (D.ny - 1)).toFixed(2), toLon(D.box.x + (i % D.nx) * D.box.w / (D.nx - 1)).toFixed(2)]), rain = [], cloud = []; let times = null;
+      for (let a = 0; a < n; a += 420) { const part = pts.slice(a, a + 420), r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + part.map(p => p[0]) + "&longitude=" + part.map(p => p[1]) + "&hourly=precipitation,cloud_cover&forecast_hours=26&timeformat=unixtime"); if (!r.ok) throw new Error("HTTP " + r.status);
+        for (const q of await r.json()) { times ??= q.hourly.time.map(v => v * 1000); rain.push(q.hourly.precipitation.map(v => Math.round((v ?? 0) * 10) / 10)); cloud.push(q.hourly.cloud_cover.map(v => Math.round(v ?? 0))); } if (a + 420 < n) await sleep(1500); }
+      if (rain.length !== n) throw new Error("onvolledig"); c = { at: Date.now(), times, rain, cloud }; try { localStorage.setItem(D.key, JSON.stringify(c)); } catch {} }
+    const hours = c.times.length, flip = list => Array.from({ length: hours }, (_, h) => Float32Array.from(list, p => p[h] ?? 0));
+    D.m = { times: c.times, n: hours, rain: flip(c.rain), cloud: flip(c.cloud), nx: D.nx }; D.at = c.at; D.cells ??= Array.from({ length: FW * FH }, (_, i) => { const gx = clamp((i % FW + 0.5) / FW * (D.nx - 1), 0, D.nx - 1.001), gy = clamp((Math.floor(i / FW) + 0.5) / FH * (D.ny - 1), 0, D.ny - 1.001), a = Math.floor(gx), b = Math.floor(gy); return [b * D.nx + a, gx - a, gy - b]; }); dirty = true;
+  } catch (e) { console.warn(e); if (tries < 2) setTimeout(() => denseLoad(D, tries + 1), 70000); }
+  D.busy = false;
+}
+// Een zachte rand: zo loopt het fijne beeld van Nederland zonder naad over in het grovere van Europa.
+const FEATHER = (() => { const c = document.createElement("canvas"); c.width = FW; c.height = FH; const g = c.getContext("2d"), d = g.createImageData(FW, FH), e = v => { const q = clamp(v / 0.09, 0, 1); return q * q * (3 - 2 * q); }; for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) d.data[(j * FW + i) * 4 + 3] = 255 * e(Math.min((i + 0.5) / FW, 1 - (i + 0.5) / FW)) * e(Math.min((j + 0.5) / FH, 1 - (j + 0.5) / FH)); g.putImageData(d, 0, 0); return c; })();
+function paint(name, when, m, soft) {   // soft "in": zachte rand; "hole": een zacht gat waar Nederland apart getekend wordt
   if (name === "risk") riskF(m);
-  const { g, d, c } = F[name], px = d.data, [h, f] = frac(m, when, name === "rain" ? 0.5 : 0), A = m[name][h], B = m[name][h + 1], mid = new Float32Array(A.length);
+  const D = name === "rain" || name === "cloud" ? denseOf(m.box) : null, S = D ?? m, DC = D && (m.box === FULL ? DENSE.nl : DENSE.eu).cells, nx = D ? D.nx : GX;
+  const { g, d, c } = F[name], px = d.data, [h, f] = frac(S, when, name === "rain" ? 0.5 : 0), A = S[name][h], B = S[name][h + 1], mid = new Float32Array(A.length), val = D ? i => { const [k, fx, fy] = DC[i]; return mix(mix(mid[k], mid[k + 1], fx), mix(mid[k + nx], mid[k + nx + 1], fx), fy); } : i => lerp(mid, cells[i]);
   for (let i = 0; i < A.length; i++) mid[i] = mix(A[i], B[i], f);
   if (name === "cloud") { const c0 = nearest(cellOf(model.box, 900, 900)), [h0] = frac(model, when), hrs = (when - model.times[0]) / HOUR, ox = -model.u[h0][c0] * hrs * 0.13, oy = -model.v[h0][c0] * hrs * 0.13, kx = m.box.w / FW * 0.13, ky = m.box.h / FH * 0.13, near = m.box.w < FULL.w ? 0.4 : 0, tone = night ? 120 : 168;
-    for (let i = 0; i < cells.length; i++) { const cover = lerp(mid, cells[i]) / 100, nx = m.box.x * 0.13 + (i % FW) * kx + ox, ny = m.box.y * 0.13 + Math.floor(i / FW) * ky + oy; let v = fog(nx, ny); if (near) v = v * (1 - near) + fog(nx * 4.3, ny * 4.3) * near; const a = clamp((cover * 1.25 - v) / 0.35, 0, 1), k = i * 4, sh = tone + 33 * (1 - v); px[k] = sh; px[k + 1] = sh + 3; px[k + 2] = sh + 8; px[k + 3] = a * (70 + 120 * cover); }
-  } else { const R = name === "rain" ? RAINM : name === "risk" ? RISKC : TEMP; for (let i = 0; i < cells.length; i++) { const s = R.at(lerp(mid, cells[i])), k = i * 4; px[k] = R.a[s]; px[k + 1] = R.a[s + 1]; px[k + 2] = R.a[s + 2]; px[k + 3] = R.a[s + 3]; } }
-  g.putImageData(d, 0, 0); return c;
+    for (let i = 0; i < cells.length; i++) { const cover = val(i) / 100, qx = m.box.x * 0.13 + (i % FW) * kx + ox, qy = m.box.y * 0.13 + Math.floor(i / FW) * ky + oy; let v = fog(qx, qy); if (near) v = v * (1 - near) + fog(qx * 4.3, qy * 4.3) * near; const a = clamp((cover * 1.25 - v) / 0.35, 0, 1), k = i * 4, sh = tone + 33 * (1 - v); px[k] = sh; px[k + 1] = sh + 3; px[k + 2] = sh + 8; px[k + 3] = a * (70 + 120 * cover); }
+  } else { const R = name === "rain" ? RAINM : name === "risk" ? RISKC : TEMP; for (let i = 0; i < cells.length; i++) { const s = R.at(val(i)), k = i * 4; px[k] = R.a[s]; px[k + 1] = R.a[s + 1]; px[k + 2] = R.a[s + 2]; px[k + 3] = R.a[s + 3]; } }
+  g.putImageData(d, 0, 0);
+  if (soft) { g.globalCompositeOperation = soft === "hole" ? "destination-out" : "destination-in"; if (soft === "hole") g.drawImage(FEATHER, (FULL.x - m.box.x) / m.box.w * FW, (FULL.y - m.box.y) / m.box.h * FH, FULL.w / m.box.w * FW, FULL.h / m.box.h * FH); else g.drawImage(FEATHER, 0, 0); g.globalCompositeOperation = "source-over"; }
+  return c;
 }
 
 // --- Kaart ---
@@ -559,20 +573,20 @@ function drawBase() {
   g.fillStyle = land.near; g.fill(EULAND); NEAR.forEach(p => g.fill(p)); g.fillStyle = land.nl; g.fill(NL); g.fillStyle = land.sea; g.fill(LAKE); g.lineJoin = g.lineCap = "round"; drawSat(g, s); g.lineWidth = 0.9 / view.s; g.strokeStyle = satShown ? "#ffffff38" : skin.prov; g.stroke(PROV); if (!satShown) { g.lineWidth = 1.7 / view.s; g.strokeStyle = skin.river; g.stroke(RIVER); } drawTiles(g);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   if (model) {
-    const m = active(), lay = name => g.drawImage(paint(name, t, m), m.box.x, m.box.y, m.box.w, m.box.h);
-    if (on.temp && !fake) { g.globalAlpha = 1 - 0.35 * lightness; lay("temp"); g.globalAlpha = 1; } if (on.risk && !fake) { g.globalAlpha = 0.85; lay("risk"); g.globalAlpha = 1; } if (on.cloud && !fake && s > 0) { g.globalAlpha = 0.42 * s; lay("cloud"); g.globalAlpha = 1; }
+    const m = active(), lay = name => g.drawImage(paint(name, t, m), m.box.x, m.box.y, m.box.w, m.box.h), both = m === wideM && m !== model, lay2 = name => { g.drawImage(paint(name, t, m, both ? "hole" : null), m.box.x, m.box.y, m.box.w, m.box.h); if (both) g.drawImage(paint(name, t, model, "in"), FULL.x, FULL.y, FULL.w, FULL.h); };   // lay2: uitgezoomd Europa grof, met Nederland fijn erin
+    if (on.temp && !fake) { g.globalAlpha = 1 - 0.35 * lightness; lay("temp"); g.globalAlpha = 1; } if (on.risk && !fake) { g.globalAlpha = 0.85; lay("risk"); g.globalAlpha = 1; } if (on.cloud && !fake && s > 0) { g.globalAlpha = 0.42 * s; lay2("cloud"); g.globalAlpha = 1; }
     if (on.rain) { const v = viewBox(), k = s < 1 ? knmi(t) : null, eu = s < 1 && euAt(t) && !(k?.hd && t <= now + 2 * MIN && [[v.x, v.y], [v.x + v.w, v.y], [v.x, v.y + v.h], [v.x + v.w, v.y + v.h]].every(c => inK(...c, KR * 0.55))), f = k || eu || s >= 1 ? null : measured(); let far = null, any = true; frame_ = null; hdFade = 1 - s;
       if (eu) { maskMode = k?.hd ? 1 : 0; withE(EUE, () => drawHd(t)); maskMode = 0; far = frame_; frame_ = null; }
       g.globalAlpha = 0.93 * (1 - s);
       if (k?.hd) { g.globalAlpha = 1; maskMode = eu ? -1 : 0; drawHd(t); maskMode = 0; frame_ ??= far; drawOutline(g); } else if (eu) { frame_ = far; drawOutline(g); } else if (k) { clean = false; g.imageSmoothingEnabled = view.s < 1.6; g.drawImage(k.im, AREA.x, AREA.y, AREA.w, AREA.h); g.imageSmoothingEnabled = true; } else if (f) { clean = false; f.img.forEach(({ im, i, j }) => g.drawImage(im, i * 1000, j * 1000, 1000, 1000)); } else any = false;
-      if (!fake && (s > 0 || !any)) { g.globalAlpha = 0.93 * (any ? s : 1); lay("rain"); }   // voorbij 2 uur: de neerslag uit het weermodel
+      if (!fake && (s > 0 || !any)) { g.globalAlpha = 0.93 * (any ? s : 1); lay2("rain"); }   // voorbij 2 uur: de neerslag uit het weermodel
       g.globalAlpha = 1; hdFade = 1; }
   }
   g.lineJoin = "round"; g.lineWidth = 1 / view.s; g.strokeStyle = satShown ? "#ffffff66" : skin.edge + "90"; NEAR.forEach(p => g.stroke(p)); g.stroke(EULINE); g.globalAlpha = 1 - lightness; g.lineWidth = (satShown ? 1.2 : 1.6) / view.s; g.strokeStyle = satShown ? "#ffffffb0" : skin.edge; g.stroke(NL); g.lineWidth = 1 / view.s; g.stroke(LAKE); g.globalAlpha = 1;
 }
 const BOLT = new Path2D("M2-14-9 3h7l-3 12L9-4H2z");
 function drawTop(ms) {
-  const g = top_; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); drawDrops(g); drawTrend(g); drawComet(g, ms); if (farK() < 0.5) drawLi(g, ms);
+  const g = top_; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); drawDrops(g); drawTrend(g); if (farK() < 0.5) drawLi(g, ms);
   const A = model && active(); if (model && on.bolt && !fake && t > now + 10 * MIN) A.points.forEach((p, i) => { const s = storm(A, i, t); if (!s) return; const x = sx(p.x), y = sy(p.y); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) return;
     const flash = calm ? 0.4 : s === 2 ? Math.max(0, Math.sin(ms / 170 + i * 2.4) * Math.sin(ms / 610 + i * 1.7)) ** 3 : 0, r = clamp(A.box.w / GX * view.s * 0.3, 12, 44);
     const glow = g.createRadialGradient(x, y, 0, x, y, r); glow.addColorStop(0, `rgba(190,150,255,${(s === 2 ? 0.2 : 0.1) + flash * 0.5})`); glow.addColorStop(1, "rgba(190,150,255,0)"); g.fillStyle = glow; g.fillRect(x - r, y - r, 2 * r, 2 * r);
@@ -687,14 +701,14 @@ function drawWind(dt) {
 // --- Paneel ---
 const fmt = (ms, o) => new Intl.DateTimeFormat("nl-NL", { timeZone: ZONE, ...o }).format(new Date(ms)), clock = ms => fmt(ms, { hour: "2-digit", minute: "2-digit" });
 const ICON = { play: '<svg viewBox="0 0 24 24"><path d="M7 4.500v15l13-7.500z"/></svg>', stop: '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>' };
-let shown = "";
+let shown = ""; const lp = k => LAYERS.find(l => l[0] === k)[2], FICON = { "Temp.": lp("temp"), Regen: lp("rain"), "mm/uur": lp("rain"), Wind: lp("wind"), Bewolkt: lp("cloud"), CAPE: lp("risk"), Onweer: lp("bolt") };
 function panel() {
   const x = pos(t) * 100; $("knob").style.left = x + "%"; if (+$("t").value !== Math.round(pos(t) * 500) * 2) $("t").value = Math.round(pos(t) * 500) * 2;
   $("tonow").hidden = playing || Math.abs(t - Date.now()) < 8 * MIN || !$("week").hidden || demo;
   if (!model) return; const round = five(t + 2.5 * MIN), k = radarAt(t), key = [stay > 0, on.risk, round, pick.x, pick.y, k?.kind, !!measured(), demo, series.length].join(); if (key === shown) return; shown = key;
   const mm = rainAt(t), u = value("u", pick.x, pick.y, t), v = value("v", pick.x, pick.y, t), speed = Math.hypot(u, v), dir = (Math.atan2(-u, v) * 180 / Math.PI + 360) % 360, s = stormAt(pick.x, pick.y, t), rk = fake ? 0 : riskAt(pick.x, pick.y, t);
   $("place").textContent = pick.name; $("when").innerHTML = clock(round) + "<small>" + fmt(round, { weekday: "long" }) + " · " + (demo ? "geen verbinding" : k ? k.kind === "doorgerekend" ? "verwacht, berekend" : k.kind === "teruggerekend" ? "teruggerekend" : (stay > 0 ? "laatste meting" : k.kind) + ", " + (k.src ?? "KNMI") : measured() ? "gemeten, RainViewer" : t < now ? "berekend" : "verwacht, weermodel") + "</small>"; $("t").setAttribute("aria-valuetext", clock(round));
-  $("facts").innerHTML = [["Temp.", Math.round(value("temp", pick.x, pick.y, t)) + "°C"], [mm < 0.1 ? "Regen" : "mm/uur", mm < 0.1 ? "droog" : mm.toFixed(1).replace(".", ",")], ["Wind", ["N", "NO", "O", "ZO", "Z", "ZW", "W", "NW"][Math.round(dir / 45) % 8] + " " + bft(speed)], on.risk ? ["CAPE", Math.round(value("cape", pick.x, pick.y, t) / 10) * 10] : ["Bewolkt", Math.round(value("cloud", pick.x, pick.y, t)) + "%"], ["Onweer", s === 2 ? "ja" : rk >= 0.65 ? "groot" : rk >= 0.4 ? "matig" : rk >= 0.2 || s ? "klein" : "nee", s || rk >= 0.4]].map(([k, val, hot], i) => fake && (demo || i !== 1) ? [k, "–"] : [k, val, hot]).map(([k, val, hot]) => `<div><dt>${k}</dt><dd${hot ? ' class="hot"' : ""}>${val}</dd></div>`).join("");
+  $("facts").innerHTML = [["Temp.", Math.round(value("temp", pick.x, pick.y, t)) + "°C"], [mm < 0.1 ? "Regen" : "mm/uur", mm < 0.1 ? "droog" : mm.toFixed(1).replace(".", ",")], ["Wind", ["N", "NO", "O", "ZO", "Z", "ZW", "W", "NW"][Math.round(dir / 45) % 8] + " " + bft(speed)], on.risk ? ["CAPE", Math.round(value("cape", pick.x, pick.y, t) / 10) * 10] : ["Bewolkt", Math.round(value("cloud", pick.x, pick.y, t)) + "%"], ["Onweer", s === 2 ? "ja" : rk >= 0.65 ? "groot" : rk >= 0.4 ? "matig" : rk >= 0.2 || s ? "klein" : "nee", s || rk >= 0.4]].map(([k, val, hot], i) => fake && (demo || i !== 1) ? [k, "–"] : [k, val, hot]).map(([k, val, hot]) => `<div><dt><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="${FICON[k] ?? FICON.Regen}"/></svg><span>${k}</span></dt><dd${hot ? ' class="hot"' : ""}>${k === "CAPE" ? "CAPE " : ""}${val}${k === "mm/uur" ? " mm/u" : ""}</dd></div>`).join("");
 }
 function strip() {
   if (!model) return; const n1 = (PAST + 120) / 5, n2 = Math.round((end - mid) / HOUR), bar = (at, mm, w, far) => `<i class="${stormAt(pick.x, pick.y, at) === 2 ? "bolt" : mm < 0.1 ? "dry" : ""}${far ? " far" : ""}" style="flex:${w};height:${mm < 0.1 ? 3 : 10 + 90 * Math.min(1, Math.sqrt(mm / 6))}%"></i>`;
@@ -709,7 +723,7 @@ function summary() {
   const heavy = mm => mm >= 7 ? "zware buien" : mm >= 2.5 ? "stevige regen" : mm >= 0.7 ? "regen" : "lichte regen", i = next.findIndex(wet), peak = list => heavy(Math.max(...list.map(p => p.mm)));
   if (eng().HD.on && i !== 0 && i !== 1 && (hit || i < 0)) {
     if (!hit) return void (el.textContent = "De komende " + (EUE.HD.on ? 4 : 2) + " uur waarschijnlijk droog"); const c = five(hit.at + 2.5 * MIN), pct = Math.round(hit.p * 20) * 5, soon = hit.from - now < 6 * MIN, off = clamp(Math.round((hit.at - now) / MIN * 0.15 / 5) * 5, 5, hit.E === EUE ? 40 : 20), what = heavy(hit.mm), big = v => v[0].toUpperCase() + v.slice(1);
-    const mins = Math.round((c - now) / MIN / 5) * 5, over = mins >= 60 ? ", over " + Math.floor(mins / 60) + " u" + (mins % 60 ? " " + mins % 60 : "") : mins >= 10 ? ", over " + mins + " min" : ""; el.textContent = (pct >= 60 ? big(what) : pct + "% kans op " + what) + (soon ? " elk moment" : " rond " + clock(c) + over); info.append(document.createElement("i"), `Het deel in het roze kader raakt ${pick.name === "Mijn locatie" ? "jou" : pick.name.replace(/^Bij /, "")} mogelijk. ` + (hit.km > 3 ? `Nu ${Math.round(hit.km)} km weg, uit ${hit.side}, ${Math.round(hit.kmh / 5) * 5} km/u.` : `Uit ${hit.side}, ${Math.round(hit.kmh / 5) * 5} km/u.`) + ` Marge ${off} min.` + (hit.trend > 0 ? " Dat deel wordt sterker." : hit.trend < 0 ? " Dat deel zwakt af." : "")); return; }
+    const mins = Math.round((c - now) / MIN / 5) * 5, over = mins >= 60 ? ", over " + Math.floor(mins / 60) + " u" + (mins % 60 ? " " + mins % 60 : "") : mins >= 10 ? ", over " + mins + " min" : ""; el.textContent = (pct >= 60 ? big(what) : pct + "% kans op " + what) + (soon ? " elk moment" : " rond " + clock(c) + over); info.append(document.createElement("i"), "Roze kader: " + (hit.km > 3 ? `nu ${Math.round(hit.km)} km weg, uit ${hit.side}, ${Math.round(hit.kmh / 5) * 5} km/u.` : `uit ${hit.side}, ${Math.round(hit.kmh / 5) * 5} km/u.`) + ` Marge ${off} min.` + (hit.trend > 0 ? " Wordt sterker." : hit.trend < 0 ? " Zwakt af." : "")); return; }
   if (i < 0) return void (el.textContent = "De komende " + (next.at(-1).at - a > 95 * MIN ? "2 uur" : "anderhalf uur") + " blijft het droog");
   if (i > 1) return void (el.textContent = "Droog tot " + clock(next[i].at) + ", daarna " + peak(next.slice(i, i + 6)));
   const j = next.findIndex((p, k) => k > i && !wet(p) && !(next[k + 1] && wet(next[k + 1]))); const now_ = peak(next.slice(i, i + 3)); el.textContent = now_[0].toUpperCase() + now_.slice(1) + (j > 0 ? ", droog rond " + clock(next[j].at) : ", voorlopig niet droog");
@@ -747,6 +761,7 @@ $("again").onclick = () => { aheadAt = 0; load(true).then(() => { if (!demo && !
 let beeld = store.get("beeld", "auto"); if (!["auto", "scherp", "zuinig"].includes(beeld)) beeld = "auto"; if (beeld === "zuinig") eco = 2;
 const showBeeld = () => document.querySelectorAll("#beeld button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.b === beeld); if (b.dataset.b === "auto") b.textContent = beeld === "auto" && eco ? "automatisch (nu zuinig)" : "automatisch"; });
 $("beeld").onclick = e => { const b = e.target.dataset.b; if (!b) return; beeld = b; store.set("beeld", b); eco = b === "zuinig" ? 2 : 0; slowN = slowT = 0; showBeeld(); if (W) size(); dirty = true; }; showBeeld();
+const setFold = v => { document.body.classList.toggle("mini", v); $("fold").setAttribute("aria-label", v ? "Meer tonen" : "Minder tonen"); $("fold").setAttribute("aria-expanded", !v); }; setFold(store.get("klein", false)); $("fold").onclick = () => { const v = !document.body.classList.contains("mini"); store.set("klein", v); setFold(v); };
 const showKleur = () => { $("legend").firstElementChild.style.background = "linear-gradient(90deg," + SCALE.map(q => `rgb(${q[1]},${q[2]},${q[3]}) ${Math.round(Math.log10(q[0] / 0.1) / 3 * 100)}%`) + ")"; document.querySelectorAll("#kleur button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === kleur)); };
 $("kleur").onclick = e => { const c = e.target.dataset.c; if (!SCALES[c]) return; kleur = c; store.set("kleur", c); SCALE = SCALES[c]; fillPal(); RAIN = rainRamp(); if (GL) GL.tex(2, 256, 1, GL.g.RGBA, PAL); showKleur(); dirty = true; }; showKleur();
 
@@ -788,12 +803,13 @@ async function load(first) {
   if (!seenN) await loadRainviewer().catch(() => {});
   if (demo && radar.length) demo = false; $("block").hidden = !demo; showLast(demo);
   $("note").textContent = demo ? "" : !seenN ? (radar.length ? "KNMI niet bereikbaar, nu RainViewer" : "Geen radarbeeld, wel verwachting") : !weather ? fake ? "Alleen radar, het weermodel reageert niet (" + why + ")" : "Verversen lukte niet" : SATFIX ? "Proef: satellietbeeld van " + fmt(SATFIX, { day: "numeric", month: "long" }) + " " + clock(SATFIX) : "";
+  if (weather) setTimeout(() => { denseLoad(DENSE.nl); if (wideM) denseLoad(DENSE.eu); }, 3000);
   if (!weather && !demo && !retry) retry = setTimeout(() => { retry = 0; load(false); }, 25000);   // het weermodel weigert soms even: straks nog eens
   span(); loadSeries(); wantFine(); showStar(); EUE.KPX = kmOf(pick.y); loadEu().then(ok => { if (ok) loadSeries(); }); if (!holds(FULL, { x: pick.x, y: pick.y, w: 0, h: 0 })) wantWide(); if (!demo) { if (on.cloud) satWarm(); liWarm(); loadExtra(); }
 }
 applyLook(); $("theme").onclick = () => { look = { auto: "nacht", nacht: "dag", dag: "auto" }[look]; store.set("thema", look); applyLook(); say(look === "auto" ? "Dag of nacht: automatisch" : look === "nacht" ? "Nachtmodus" : "Dagmodus"); clearWind(); };
 new ResizeObserver(size).observe($("map")); setPlay(false); size(); requestAnimationFrame(frame); load(true).then(() => { if (!calm && !demo) setPlay(true); });
-setInterval(() => { applyLook(); load(false); }, 5 * MIN); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - now > 5 * MIN) load(false); });
+setInterval(() => { if (document.hidden) return; applyLook(); load(false); }, 5 * MIN);   // op de achtergrond haalt de kaart niets op document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - now > 5 * MIN) load(false); });
 document.fonts?.ready.then(() => dirty = true);
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});   // de app-schil blijft zo ook zonder verbinding te openen
 }
